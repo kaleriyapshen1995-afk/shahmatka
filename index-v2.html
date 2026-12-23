@@ -1,0 +1,2951 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Шахматка встреч</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Палитра Seller24 */
+  --blue-700:#1d4ed8; --blue-600:#2563eb; --blue-500:#3b82f6;
+  --blue-200:#bcd3fb; --blue-100:#e3edfd; --blue-50:#f2f7ff;
+  --ink-900:#16202b; --ink-700:#36424f; --ink-500:#67727e;
+  --line:#e6eaf0; --white:#fff; --bg:#f6f8fb;
+  --violet:#7c3aed; --violet-50:#f3eefe;
+  /* Статусы встреч */
+  --st-assigned:#8a94a3; --st-confirmed:#0ea5a0; --st-done:#16a34a;
+  --st-moved:#d97706; --st-cancel:#dc2626; --st-own:var(--blue-600);
+  --st-giventm:#7c3aed;
+  --radius:14px; --radius-sm:10px;
+  --shadow:0 8px 30px rgba(29,78,216,.08);
+  --shadow-sm:0 2px 10px rgba(29,78,216,.06);
+  /* Navy-палитра дашборда «Декомпозиция ОП» */
+  --navy-900:#14263f; --navy-800:#1c3560; --navy-700:#26467d; --navy-600:#2f5296;
+  --primary:#2f5fd0; --primary-600:#2a55bd;
+  --pill-green-bg:#e7f7ed; --pill-green:#1a9e4b;
+  --pill-red-bg:#fdecec; --pill-red:#e0483d;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink-700);font-size:13px;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,strong,.mgr-cell{font-family:'Manrope','Inter',system-ui,sans-serif}
+/* ── Топбар ── */
+.topbar{background:var(--navy-800);border-bottom:none;padding:14px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:10;box-shadow:0 2px 14px rgba(20,38,63,.22)}
+.topbar strong{font-size:18px;font-weight:800;color:#fff;letter-spacing:-.01em}
+.divider{width:1px;height:22px;background:rgba(255,255,255,.18)}
+.tab-group{display:flex;gap:4px;background:rgba(255,255,255,.10);padding:3px;border-radius:11px}
+.tab-btn{padding:6px 15px;border:1px solid transparent;border-radius:8px;background:transparent;font-size:12px;font-weight:600;cursor:pointer;color:rgba(255,255,255,.72);transition:all .15s}
+.tab-btn:hover{color:#fff}
+.tab-btn.active{background:#fff;color:var(--navy-900);box-shadow:var(--shadow-sm)}
+input[type=date]{font-family:'Inter';font-size:12px;padding:7px 10px;border:1px solid transparent;border-radius:9px;height:34px;color:var(--ink-900);background:#fff}
+input[type=date]:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(47,95,208,.3)}
+select{font-family:'Inter'}
+.btn-refresh{padding:7px 14px;border:1px solid transparent;border-radius:9px;background:#fff;font-size:12px;font-weight:600;color:var(--navy-800);cursor:pointer;transition:.15s}
+.btn-refresh:hover{box-shadow:0 2px 10px rgba(20,38,63,.25)}
+.btn-primary{background:var(--primary)!important;color:#fff!important;border-color:var(--primary)!important}
+.btn-primary:hover{background:var(--primary-600)!important}
+.status-bar{font-size:11px;color:rgba(255,255,255,.8);margin-left:auto}
+.status-bar.error{color:#ffb4ac;font-weight:600}.status-bar.loading{color:#bcd3fb}
+/* ── Переключатель Шахматка/Отчёт (в тулбаре) ── */
+.view-switch{display:flex;gap:4px;background:rgba(255,255,255,.10);padding:3px;border-radius:11px}
+.vs-btn{padding:6px 15px;border:1px solid transparent;border-radius:8px;background:transparent;font-family:'Manrope';font-size:12px;font-weight:700;color:rgba(255,255,255,.72);cursor:pointer;transition:.15s}
+.vs-btn:hover{color:#fff}
+.vs-btn.active{background:#fff;color:var(--navy-900);box-shadow:var(--shadow-sm)}
+/* ── Сетка ── */
+.main{padding:16px 20px}
+.grid-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--line);background:var(--white);box-shadow:var(--shadow-sm)}
+table{border-collapse:collapse;min-width:100%}
+thead th{background:var(--navy-800);font-weight:600;font-size:11px;color:rgba(255,255,255,.82);padding:10px 6px;white-space:nowrap;border-bottom:1px solid rgba(255,255,255,.10);border-right:1px solid rgba(255,255,255,.08);text-align:center;letter-spacing:.02em}
+thead th.mgr-h{text-align:left;min-width:150px;position:sticky;left:0;z-index:3;background:var(--navy-800);font-family:'Manrope';font-weight:700;color:#fff}
+td.mgr-cell{background:var(--white);font-size:12px;font-weight:600;color:var(--ink-900);padding:9px 14px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);white-space:nowrap;position:sticky;left:0;z-index:1;min-width:150px}
+tbody tr:hover td.mgr-cell{background:var(--blue-50)}
+td.slot{width:82px;min-width:82px;height:46px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);vertical-align:middle;text-align:center;cursor:pointer;transition:background .12s}
+td.slot.empty:hover{background:var(--blue-50)}
+td.slot.current-lead-slot{background:var(--blue-100)}
+.cell{font-size:10px;font-weight:600;padding:3px 7px;border-radius:6px;display:inline-block;max-width:76px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;line-height:1.6;box-shadow:var(--shadow-sm)}
+.s-assigned{background:var(--st-assigned)}
+.s-confirmed{background:var(--st-confirmed)}
+.s-done{background:var(--st-done)}
+.s-moved{background:var(--st-moved)}
+.s-cancel{background:var(--st-cancel)}
+.s-own{background:var(--st-own)}
+.s-giventm{background:var(--st-giventm)}
+/* ── Легенда ── */
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin:14px 2px}
+.leg{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--ink-500);font-weight:500}
+.leg-dot{width:11px;height:11px;border-radius:3px;flex-shrink:0}
+/* ── Аналитика ── */
+.section-title{font-family:'Manrope';font-size:18px;font-weight:800;color:var(--navy-900);margin-bottom:10px;margin-top:22px;display:flex;align-items:center;gap:8px}
+.analytics{background:var(--white);border-radius:var(--radius);border:1px solid var(--line);overflow:hidden;box-shadow:var(--shadow-sm)}
+.an-scroll{overflow-x:auto}
+.an-table{width:100%;border-collapse:collapse}
+.an-table th{background:var(--navy-800);padding:10px 14px;text-align:left;border-bottom:1px solid rgba(255,255,255,.10);font-weight:600;font-size:11px;color:rgba(255,255,255,.85);white-space:nowrap;letter-spacing:.02em}
+.an-table th.right{text-align:right}
+.an-table td{padding:10px 14px;border-bottom:1px solid var(--line);font-size:12px;color:var(--ink-700)}
+.an-table td.right{text-align:right}
+.an-table tr:last-child td{border-bottom:none}
+.an-table tr:hover td{background:var(--blue-50)}
+.an-table .total-row td{font-weight:700;color:var(--ink-900);background:var(--blue-50);border-top:2px solid var(--line)}
+/* ── Транспонированный отчёт: строки = показатели, колонки = менеджеры ── */
+.rep-t th:first-child,.rep-t td:first-child{position:sticky;left:0;z-index:2;text-align:left;min-width:230px;background:var(--white);font-weight:600;color:var(--ink-900)}
+.rep-t thead th:first-child{background:var(--navy-800);color:#fff}
+.rep-t th.right,.rep-t td.right{text-align:right;min-width:96px}
+.rep-t td small{color:var(--ink-500);font-weight:600}
+.rep-t tr.r-total td{background:var(--blue-50);font-weight:800;color:var(--ink-900)}
+.rep-t tr.r-total td:first-child{background:var(--blue-50)}
+.rep-t tr.r-done td{background:#f4fbf5;font-weight:700}
+.rep-t tr.r-done td:first-child{background:#f4fbf5}
+.rep-t td.gtotal{background:var(--blue-50);font-weight:800;color:var(--ink-900);border-left:2px solid var(--line)}
+.rep-t th.gtotal{background:var(--navy-800);color:#fff;font-weight:800;border-left:2px solid rgba(255,255,255,.14)}
+/* Секции-подзаголовки внутри отчёта */
+.rep-t tr.sec-row td{background:var(--navy-700);color:#fff;font-family:'Manrope';font-weight:700;font-size:11px;letter-spacing:.04em;text-transform:uppercase;padding:7px 14px}
+.rep-t tr.sec-row td:first-child{background:var(--navy-700);color:#fff;position:static}
+/* ── Развёрнутый (широкий) отчёт: группы в строках, показатели в столбцах ── */
+.rep-wide th.grp-h{position:sticky;left:0;z-index:3;background:var(--navy-800);color:#fff;text-align:left;min-width:170px;vertical-align:bottom}
+.rep-wide th.sec-h{background:var(--navy-700);color:#fff;font-family:'Manrope';font-weight:700;font-size:10px;letter-spacing:.04em;text-transform:uppercase;text-align:center;border-left:2px solid rgba(255,255,255,.16)}
+.rep-wide th.col-h{background:var(--navy-800);color:rgba(255,255,255,.9);font-weight:600;font-size:10.5px;white-space:normal;min-width:88px;max-width:110px;vertical-align:bottom;line-height:1.25}
+.rep-wide td.grp-c{position:sticky;left:0;z-index:2;background:var(--white);text-align:left;min-width:170px;font-weight:600;color:var(--ink-900)}
+.rep-wide tbody tr:hover td{background:var(--blue-50)}
+.rep-wide tbody tr:hover td.grp-c{background:var(--blue-50)}
+.rep-wide tr.r-total td{background:var(--blue-50);font-weight:800;color:var(--ink-900)}
+.rep-wide tr.r-total td.grp-c{background:var(--blue-50)}
+.rep-wide td.r-done{background:#f7fcf8}
+/* Стрелки динамики (сравнение периодов) */
+.dlt{font-weight:700;font-size:11px;margin-left:4px}
+.dlt-up{color:var(--st-done)}.dlt-down{color:var(--st-cancel)}.dlt-flat{color:var(--ink-500)}
+/* Качество источника (блок под воронкой) */
+.srcq{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-4px 2px 14px}
+.srcq-lbl{font-size:12px;font-weight:700;color:var(--ink-700)}
+.srcq-card{font-size:12px;color:var(--ink-700);background:#fff;border:1px solid var(--line);border-radius:9px;padding:6px 12px;box-shadow:var(--shadow-sm)}
+.srcq-card b{color:var(--ink-900)}
+/* ── Декомпозиция + Планы ── */
+.plans-head{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+.pl-lbl{display:block;font-size:11px;font-weight:600;color:var(--ink-500);margin-bottom:4px;text-transform:uppercase;letter-spacing:.02em}
+.plans-head select,.plans-head input{padding:8px 11px;border:1px solid var(--line);border-radius:9px;height:38px;font-size:13px;color:var(--ink-700);background:#fff}
+.plans-head .btn-save{height:38px}
+.plans-note{font-size:12px;color:var(--ink-500);margin-bottom:12px;max-width:920px}
+.plan-cell{width:96px;padding:6px 9px;border:1px solid var(--line);border-radius:7px;text-align:right;font-size:13px;color:var(--ink-900)}
+.plan-cell:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(47,95,208,.18)}
+.rep-t td.decd{min-width:60px;text-align:right}
+.dec-plan td{color:var(--ink-500)}
+.dec-dev-neg{color:var(--st-cancel);background:#fdf0f0!important}
+.dec-dev-pos{color:var(--st-done);background:#eefaf0!important}
+.dec-cr{font-weight:700}
+.rep-t td.future{color:#c7ccd4}
+/* Подсветка аномальных строк (старый отчёт) */
+.an-table tr.row-bad td{background:#fdf0f0}
+.an-table tr.row-bad:hover td{background:#fbe6e6}
+.an-table tr.row-good td{background:#eefaf0}
+.an-table tr.row-good:hover td{background:#e2f5e6}
+/* Сводка-воронка */
+.funnel{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.fn-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px;min-width:150px;box-shadow:var(--shadow-sm)}
+.fn-card.ok{border-color:#bbe8c6;background:#f4fbf5}
+.fn-card.bad{border-color:#f3c4c4;background:#fdf5f5}
+.fn-card.warn{border-color:#f4dcb0;background:#fffaf1}
+.fn-num{font-family:'Manrope';font-size:24px;font-weight:800;color:var(--ink-900);line-height:1.1}
+.fn-pct{font-size:15px;font-weight:700;color:var(--ink-500)}
+.fn-card.ok .fn-pct{color:var(--st-done)}
+.fn-card.bad .fn-pct{color:var(--st-cancel)}
+.fn-card.warn .fn-pct{color:var(--st-moved)}
+.fn-lbl{font-size:12px;color:var(--ink-500);margin-top:4px;font-weight:500}
+.fn-arrow{display:flex;align-items:center;color:var(--ink-500);font-size:20px;font-weight:700}
+/* Переключатель разреза отчёта */
+.breakdown-switch{display:flex;align-items:center;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.bd-lbl{font-size:12px;color:var(--ink-500);font-weight:600;margin-right:4px}
+.bd-btn{padding:6px 14px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:12px;font-weight:600;color:var(--ink-700);cursor:pointer;transition:.15s}
+.bd-btn:hover{border-color:var(--blue-500);color:var(--blue-700)}
+.bd-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.cr-good{color:var(--st-done);font-weight:700}
+.cr-mid{color:var(--st-moved);font-weight:700}
+.cr-low{color:var(--st-cancel);font-weight:700}
+/* ── Баннер лида ── */
+#lead-banner{display:none;background:var(--blue-50);border-bottom:1px solid var(--blue-200);padding:10px 20px;font-size:12px;font-weight:500;color:var(--blue-700)}
+/* ── Модалка ── */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(22,32,43,.45);z-index:100;align-items:flex-start;justify-content:center;padding:40px 12px;overflow-y:auto;backdrop-filter:blur(2px)}
+.modal-bg.open{display:flex}
+.modal{background:var(--white);border-radius:var(--radius);padding:24px;width:380px;max-width:95vw;box-shadow:0 20px 60px rgba(22,32,43,.25);max-height:calc(100vh - 80px);overflow-y:auto;margin:auto}
+.modal h3{font-family:'Manrope';font-size:18px;font-weight:800;color:var(--ink-900);margin-bottom:16px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:11px;font-weight:600;color:var(--ink-500);margin-bottom:5px;letter-spacing:.02em;text-transform:uppercase}
+.field select,.field input{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;font-size:13px;height:38px;color:var(--ink-700);background:#fff;transition:.15s}
+.field select:focus,.field input:focus{outline:none;border-color:var(--blue-500);box-shadow:0 0 0 3px var(--blue-100)}
+.modal-btns{display:flex;gap:8px;margin-top:18px;justify-content:flex-end;position:sticky;bottom:-24px;background:var(--white);padding:14px 0 4px;border-top:1px solid var(--line)}
+.btn-save{background:var(--primary);color:#fff;border:none;padding:10px 22px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;transition:.15s}
+.btn-save:hover{background:var(--primary-600);box-shadow:var(--shadow)}
+.btn-save:disabled{background:var(--ink-500);cursor:not-allowed}
+.btn-cancel-m{background:#fff;color:var(--ink-700);border:1px solid var(--line);padding:10px 18px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer}
+.btn-cancel-m:hover{border-color:var(--blue-500);color:var(--blue-700)}
+.btn-del{background:#fff;color:var(--st-cancel);border:1px solid #f3c4c4;padding:10px 18px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer}
+.btn-del:hover{background:#fef2f2}
+/* ── Debug ── */
+.debug-box{margin-top:14px;background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:12px 16px;font-size:11px;color:var(--ink-500);line-height:1.9;display:none;font-family:'Inter'}
+.loader{text-align:center;padding:44px;color:var(--ink-500)}
+</style>
+
+<style id="premium-style">
+:root{--blue-700:#4338ca;--blue-600:#6366f1;--blue-500:#818cf8;--blue-200:#c7d2fe;--blue-100:#e0e7ff;--blue-50:#f5f5ff;--ink-900:#202124;--ink-700:#41434b;--ink-500:#777983;--line:#e7e7ed;--white:#fff;--bg:#f5f5f7;--primary:#6366f1;--primary-600:#4f46e5;--navy-900:#202124;--navy-800:#f5f5f7;--navy-700:#e0e7ff;--navy-600:#6366f1;--radius:10px;--radius-sm:7px;--shadow:none;--shadow-sm:none;--st-assigned:#6366f1;--st-confirmed:#2563eb;--st-done:#15803d;--st-moved:#b45309;--st-cancel:#dc2626;--st-own:#475569;--st-giventm:#64748b}
+body{--side:196px;background:var(--white)}body.premium-collapsed{--side:56px}body.premium-dark{--white:#19191f;--bg:#23232b;--line:#363640;--ink-900:#f3f3f7;--ink-700:#dedee7;--ink-500:#a6a6b4;--navy-900:#f3f3f7;--navy-800:#25252e;--blue-50:#29283e;--blue-100:#34335b;color-scheme:dark}
+h1,h2,h3,h4,strong,.mgr-cell,.vs-btn,.section-title,.modal h3{font-family:Inter,system-ui,sans-serif!important}
+.premium-side{position:fixed;inset:0 auto 0 0;width:var(--side);background:var(--bg);border-right:1px solid var(--line);padding:18px 10px;z-index:20;overflow:hidden}.premium-logo{font-size:25px;font-weight:800;letter-spacing:-1.5px;color:var(--ink-900);margin:0 7px 28px}.premium-side small{font-size:10px;letter-spacing:1px;color:var(--ink-500);margin:0 8px}.premium-workspace{margin-left:var(--side);min-width:0}.premium-side .view-switch{display:flex;flex-direction:column;gap:4px;background:none;padding:10px 0 20px}.premium-side .vs-btn,.premium-control{display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:11px 9px;border:0;border-radius:7px;background:transparent;color:var(--ink-700);font:500 12px Inter, sans-serif;cursor:pointer;white-space:nowrap}.premium-side .vs-btn.active{background:var(--blue-100);color:var(--primary)}.premium-side i{font-style:normal;font-size:18px}.premium-control:hover,.premium-side .vs-btn:hover{background:var(--blue-50);color:var(--primary)}.premium-collapsed .premium-side span,.premium-collapsed .premium-side small{display:none}
+.topbar{background:var(--white);border-bottom:1px solid var(--line);padding:18px 20px;gap:8px;box-shadow:none}.topbar strong{flex-basis:100%;font-size:23px;font-weight:650;color:var(--ink-900);letter-spacing:-.7px;margin-bottom:8px}.topbar .divider{display:none}.tab-group{background:var(--bg);border:1px solid var(--line);border-radius:8px}.tab-btn{color:var(--ink-500);font-weight:500}.tab-btn:hover{color:var(--primary)}.tab-btn.active{background:var(--white);color:var(--primary);border-color:var(--line)}.btn-refresh,input[type=date],select{background:var(--white);color:var(--ink-700);border:1px solid var(--line)}.status-bar{color:var(--ink-500)}.status-bar.error{color:#dc2626}.status-bar.loading{color:var(--primary)}
+.grid-wrap{max-height:70vh;overflow:auto}.grid-wrap table{border-collapse:separate;border-spacing:0}thead th,.an-table th,.rep-t thead th:first-child,thead th.mgr-h{background:var(--bg);color:var(--ink-700);border-color:var(--line)}#grid thead th{position:sticky;top:0;z-index:2}#grid thead th.mgr-h{left:0;z-index:4;min-width:190px}td.mgr-cell{min-width:190px;padding:8px 10px}.premium-person{display:flex;align-items:center;gap:9px}.premium-avatar{width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0}.premium-initials{display:grid;place-items:center;background:#e0e7ff;color:#4338ca;font-weight:600;font-size:11px}td.slot{height:64px;min-width:106px;width:106px;padding:4px}.cell{display:block;max-width:145px;white-space:normal;overflow-wrap:anywhere;text-align:left;padding:7px;border-radius:5px;border-left:3px solid currentColor;line-height:1.4;font-weight:500}.s-assigned{background:#eef2ff;color:#4338ca}.s-confirmed{background:#eff6ff;color:#1d4ed8}.s-done{background:#f0fdf4;color:#15803d}.s-moved{background:#fffbeb;color:#92400e}.s-cancel{background:#fef2f2;color:#b91c1c}.s-own{background:#f1f5f9;color:#475569}.s-giventm{background:#f1f5f9;color:#475569}.modal-bg{justify-content:flex-end;align-items:stretch;padding:0;backdrop-filter:none}.modal{width:440px;max-width:100%;height:100%;max-height:100%;margin:0;border-radius:12px 0 0 12px;padding:24px;box-shadow:-12px 0 40px #0002}.modal-btns{bottom:-24px}.modal input,.modal select{background:var(--white);color:var(--ink-900)}.section-title{font-weight:650}.premium-dark input,.premium-dark select{background:var(--white);color:var(--ink-900)}
+@media(max-width:700px){body{--side:56px}.premium-side span,.premium-side small{display:none}.topbar,.main{padding:12px}}
+</style>
+</head>
+<body>
+<aside class="premium-side"><div class="premium-logo">s<span>eller24.</span></div><small>WORKSPACE</small>  <div class="view-switch" id="view-switch">
+    <button class="vs-btn active" id="vs-grid" onclick="setView('grid')"><i>▦</i><span>Шахматка</span></button>
+    <button class="vs-btn" id="vs-report" onclick="setView('report')"><i>▥</i><span>Отчёт</span></button>
+    <button class="vs-btn" id="vs-decomp" onclick="setView('decomp')"><i>◎</i><span>Декомпозиция</span></button>
+  </div><button class="premium-control" onclick="document.body.classList.toggle('premium-collapsed')">☰ <span>Свернуть</span></button><button class="premium-control" onclick="premiumTheme()">◐ <span>Тема</span></button></aside>
+<div class="premium-workspace">
+<div id="lead-banner">
+  📎 Назначение встречи для лида: <strong id="lead-banner-title"></strong>
+  <a href="javascript:void(0)" onclick="clearLead()" style="margin-left:12px;color:#888;font-size:11px">✕ убрать</a>
+</div>
+<div id="placement-banner" style="display:none;background:#FFF8E1;border-bottom:1px solid #F0DDA0;padding:8px 16px;font-size:12px;color:#8a6d00">
+  ⚙️ Вкладка «Шахматка» ещё не привязана к карточке лида/сделки.
+  <a href="javascript:void(0)" onclick="registerPlacements()" style="margin-left:8px;color:#185FA5;font-weight:600">Привязать сейчас</a>
+  <span id="placement-status" style="margin-left:8px"></span>
+</div>
+<div class="topbar">
+  <strong id="premium-title">Шахматка встреч</strong>
+  <div class="divider"></div>
+
+  <div class="divider"></div>
+  <div class="tab-group" id="period-tabs">
+    <button class="tab-btn active" data-period="day" onclick="setPeriod('day',this)">День</button>
+    <button class="tab-btn" data-period="week" onclick="setPeriod('week',this)">Неделя</button>
+    <button class="tab-btn" data-period="month" onclick="setPeriod('month',this)">Месяц</button>
+    <button class="tab-btn" data-period="quarter" onclick="setPeriod('quarter',this)">Квартал</button>
+    <button class="tab-btn" data-period="range" onclick="setPeriod('range',this)">Диапазон</button>
+  </div>
+  <input type="date" id="date-pick" onchange="onDateChange()">
+  <div id="range-inputs" style="display:none;gap:6px;align-items:center">
+    <input type="date" id="date-from" onchange="onRangeChange()">
+    <span style="font-size:12px;color:#888">—</span>
+    <input type="date" id="date-to" onchange="onRangeChange()">
+  </div>
+  <div class="divider"></div>
+  <select id="mgr-filter" onchange="renderGrid();renderAnalytics();if(currentView==='decomp')renderDecomp()" style="font-size:12px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;height:34px;max-width:170px;color:var(--ink-700)">
+    <option value="">Все менеджеры</option>
+  </select>
+  <select id="segment-filter" onchange="onSegmentFilterChange()" style="font-size:12px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;height:34px;max-width:210px;color:var(--ink-700)">
+    <option value="">Все сегменты</option>
+  </select>
+  <button class="btn-refresh btn-primary" onclick="reloadAll()">↻ Обновить</button>
+  <button class="btn-refresh" onclick="clearAllCache()" title="Полностью очистить локальный кэш и перезагрузить страницу">🧹 Очистить кэш</button>
+  <button class="btn-refresh btn-primary" id="btn-bind" onclick="registerPlacements()">📎 Привязать к лидам/сделкам</button>
+  <span class="status-bar" id="status">Инициализация...</span>
+</div>
+<div class="main">
+  <!-- ═══ ВКЛАДКА: ШАХМАТКА ═══ -->
+  <div id="view-grid">
+    <div class="grid-wrap">
+      <div id="grid-loader" class="loader">Загружаем данные из Б24...</div>
+      <table id="grid" style="display:none"></table>
+    </div>
+    <div class="legend">
+      <div class="leg"><div class="leg-dot" style="background:var(--st-assigned)"></div>Назначена (ТМ)</div>
+      <div class="leg"><div class="leg-dot" style="background:var(--st-own)"></div>Своя</div>
+      <div class="leg"><div class="leg-dot" style="background:var(--st-confirmed)"></div>Подтверждена</div>
+      <div class="leg"><div class="leg-dot" style="background:var(--st-done)"></div>Проведена</div>
+      <div class="leg"><div class="leg-dot" style="background:var(--st-moved)"></div>Перенесена</div>
+      <div class="leg"><div class="leg-dot" style="background:var(--st-cancel)"></div>Отмена</div>
+      <div class="leg"><div class="leg-dot" style="background:var(--st-giventm)"></div>Отдано в ТМ</div>
+    </div>
+  </div>
+  <!-- ═══ ВКЛАДКА: ОТЧЁТ ═══ -->
+  <div id="view-report" style="display:none">
+    <div class="section-title">
+      Аналитика за период
+    </div>
+    <div class="breakdown-switch">
+      <span class="bd-lbl">Разрез:</span>
+      <button class="bd-btn active" data-bd="mgr"     onclick="setBreakdown('mgr',this)">По менеджерам</button>
+      <button class="bd-btn"        data-bd="segment" onclick="setBreakdown('segment',this)">По сегментам</button>
+      <button class="bd-btn"        data-bd="source"  onclick="setBreakdown('source',this)">По источнику лида</button>
+      <button class="bd-btn"        data-bd="tm"      onclick="setBreakdown('tm',this)">По ТМ</button>
+    </div>
+    <div id="funnel-summary"></div>
+    <div class="analytics"><div class="an-scroll" id="analytics-table">
+      <div style="text-align:center;color:#aaa;padding:16px">Загрузка...</div>
+    </div></div>
+  </div>
+  <!-- ═══ ВКЛАДКА: ДЕКОМПОЗИЦИЯ ═══ -->
+  <div id="view-decomp" style="display:none">
+    <div class="section-title">
+      Декомпозиция ОП
+      <span id="decomp-month-lbl" style="font-size:12px;font-weight:600;color:var(--ink-500)"></span>
+    </div>
+    <div class="breakdown-switch">
+      <span class="bd-lbl">Раздел:</span>
+      <button class="bd-btn active" id="ds-report" onclick="setDecompSub('report',this)">Декомпозиция</button>
+      <button class="bd-btn"        id="ds-plans"  onclick="setDecompSub('plans',this)">Планы</button>
+    </div>
+    <!-- Планы -->
+    <div id="decomp-plans" style="display:none">
+      <div class="plans-head">
+        <div>
+          <label class="pl-lbl">Целевой CR, %</label>
+          <input type="number" id="plan-cr" min="0" max="100" step="1" style="width:120px" oninput="recalcPlanPreview()">
+        </div>
+        <div>
+          <label class="pl-lbl">Рабочих дней в месяце</label>
+          <input type="number" id="plan-workdays" min="1" max="31" style="width:120px">
+        </div>
+        <button class="btn-save" id="btn-save-plan" onclick="savePlanFromForm()">Сохранить план</button>
+        <span id="plan-status" style="font-size:12px;color:var(--ink-500)"></span>
+      </div>
+      <div class="plans-note">План общий на весь ОП, помесячный, хранится в Б24. Назначенные встречи = «сделок пришло» (число сделок, созданных в месяце — тянется из Б24). CR задаёте вручную; план проведённых считается автоматически: назначенные × CR. В декомпозиции план равномерно раскидывается по рабочим дням месяца.</div>
+      <div class="analytics"><div class="an-scroll">
+        <table class="an-table rep-t" id="plans-table"></table>
+      </div></div>
+    </div>
+    <!-- Декомпозиция -->
+    <div id="decomp-report">
+      <div class="analytics"><div class="an-scroll" id="decomp-table">
+        <div style="text-align:center;color:#aaa;padding:16px">Загрузка...</div>
+      </div></div>
+    </div>
+  </div>
+  <div class="debug-box" id="debug-box"></div>
+</div>
+<!-- Модалка -->
+</div>
+<div class="modal-bg" id="modal-bg">
+  <div class="modal">
+    <h3 id="modal-title">Новая встреча</h3>
+    <div class="field">
+      <label>Статус ТМ квалификации лида в сделку</label>
+      <select id="m-tmqual">
+        <option value="">— не указан —</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Сегментация селлера</label>
+      <select id="m-segment" onchange="onSegmentChange()">
+        <option value="">— не указана —</option>
+      </select>
+    </div>
+    <div class="field"><label>Менеджер ОП</label><select id="m-mgr"></select></div>
+    <div class="field">
+      <label>Дата встречи</label>
+      <input type="date" id="m-date" onchange="updateDateTimePreview()">
+    </div>
+    <div class="field">
+      <label>Время встречи (часы и минуты)</label>
+      <input type="time" id="m-time" step="60" onchange="updateDateTimePreview()" style="width:100%">
+      <div id="dt-preview" style="margin-top:7px;font-size:12px;font-weight:600;color:var(--blue-700);background:var(--blue-50);border-radius:9px;padding:8px 11px">📅 —</div>
+    </div>
+    <div class="field">
+      <label>Источник назначения</label>
+      <select id="m-source" onchange="toggleTM()">
+        <option value="tm">ТМ (телемаркетолог)</option>
+        <option value="own">Своя (менеджер ОП)</option>
+      </select>
+    </div>
+    <div class="field" id="tm-field">
+      <label>Телемаркетолог</label>
+      <select id="m-tm"></select>
+    </div>
+    <div class="field"><label>Клиент / Компания</label><input type="text" id="m-client" placeholder="Название"></div>
+    <div class="field">
+      <label>Статус встречи</label>
+      <select id="m-status" onchange="applyStatusColor()">
+        <option value="assigned">Назначена</option>
+        <option value="confirmed">Подтверждена</option>
+        <option value="done">Проведена</option>
+        <option value="moved">Перенесена</option>
+        <option value="cancel">Отмена</option>
+        <option value="given_tm">Отдано в ТМ</option>
+      </select>
+    </div>
+    <div id="lead-id-info" style="display:none;font-size:12px;color:var(--blue-700);padding:6px 0">
+      📎 <a id="modal-lead-link" href="javascript:void(0)" onclick="openEntityCard()" style="color:var(--blue-700);font-weight:600;text-decoration:underline;cursor:pointer"><span id="modal-lead-label"></span></a>
+    </div>
+    <div id="readonly-note" style="display:none;background:var(--blue-50);border-radius:9px;padding:8px 11px;font-size:12px;color:var(--ink-700);margin-top:4px">
+      🔒 Эта встреча назначена на другого менеджера — доступен только просмотр.
+    </div>
+    <div class="modal-btns">
+      <button class="btn-del" id="btn-del" style="display:none" onclick="deleteEntry()">Удалить</button>
+      <button class="btn-cancel-m" onclick="closeModal()">Отмена</button>
+      <button class="btn-save" id="btn-save" onclick="saveEntry()">Сохранить</button>
+    </div>
+  </div>
+</div>
+<script>
+
+function premiumTheme(){document.body.classList.toggle('premium-dark');try{localStorage.setItem('seller24_premium_theme',document.body.classList.contains('premium-dark')?'dark':'light')}catch(e){}}
+try{if(localStorage.getItem('seller24_premium_theme')==='dark')document.body.classList.add('premium-dark')}catch(e){}
+function premiumAvatar(mgr){
+ const user=managers.find(m=>m.id===mgr.id)||mgr;
+ const name=String(mgr.name||''); const initials=name.split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
+ let photo='';try{const u=new URL(user.photo||'', 'https://crm.seller24.ru');if(user.photo&&u.protocol==='https:'&&u.hostname==='crm.seller24.ru')photo=u.href}catch(e){}
+ const fallback=`<span class="premium-avatar premium-initials">${escapeHtml(initials)}</span>`;
+ return `<div class="premium-person">${photo?`<img class="premium-avatar" src="${escapeHtml(photo)}" alt="" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false;this.nextElementSibling.style.display='grid'">`+fallback.replace('<span ','<span hidden style="display:none" '):fallback}<span>${escapeHtml(name)}</span></div>`;
+}
+
+// ════════════════════════════════════════════════
+//  КОНФИГ
+// ════════════════════════════════════════════════
+// Вебхук Б24 — прямой вызов, без прокси
+const WEBHOOK = '/seller24-api/'; // Требуется авторизованный серверный прокси
+const F = {
+  date     : 'UF_CRM_1750841189',   // дата/время встречи (основное поле в системе)
+  status   : 'UF_CRM_SH_MSTATUS',   // статус встречи (создано: enumeration, см. STATUS_IDS)
+  tm       : 'UF_CRM_1675251074',   // телемаркетолог
+  manager  : 'UF_CRM_1781713296',   // менеджер ОП, выбранный в шахматке (НЕ трогаем ASSIGNED_BY_ID)
+  assigned : 'ASSIGNED_BY_ID',      // ответственный лида — оставляем как есть, не перезаписываем
+  client   : 'TITLE',               // название лида/сделки
+  tmqual   : 'UF_CRM_1721715916',   // статус ТМ квалификации лида (список, множественный)
+  segment  : 'UF_CRM_1730551844',   // сегментация селлера (список, значения вида "A - 50 млн. и более")
+  // Журнал истории статусов встречи (создан в Б24 как UF_CRM_SH_LOG).
+  // Шахматка работает с лидами → используем лидовый код.
+  journal      : 'UF_CRM_1783542558',   // журнал в ЛИДАХ
+  journalDeal  : 'UF_CRM_6A4F3FFF6EC59',   // журнал в СДЕЛКАХ
+  calId        : 'UF_CRM_SH_CALID',     // ID события календаря (чтобы не плодить дубли)
+};
+// Явные коды полей встречи в СДЕЛКАХ (боевые, заданы вручную).
+// В сделках много похожих тестовых полей ("Дата встречи №1/№2/№3"), поэтому
+// автоопределение по названию ненадёжно — задаём коды напрямую.
+// null → пробуем определить автоматически (loadDealFields). Известные заполнены.
+const DEAL_FIELDS_EXPLICIT = {
+  date    : 'UF_CRM_685BB7F11D48B',   // дата встречи в сделке
+  status  : 'UF_CRM_6A69E00CE2DEB',   // СТАТУС ВСТРЕЧИ в сделке (Назначена/Проведена/...)
+  manager : 'UF_CRM_6A33A9B05C12A',   // менеджер ОП в сделке
+  segment : 'UF_CRM_1673030308',      // сегментация селлера в сделке
+  tm      : 'UF_CRM_1675251074',      // телемаркетолог (совпал с лидом)
+  tmqual  : 'UF_CRM_669F648A78B94',   // статус ТМ квалификации в сделке
+  journal : 'UF_CRM_6A4F3FFF6EC59',   // журнал статусов в сделке
+  calId   : 'UF_CRM_1785738923',      // ID события календаря в сделке (аналог UF_CRM_SH_CALID)
+};
+// Пороги сегментов (буква → сравнение и сумма в рублях), по которым ищем
+// нужный отдел в Б24 — сопоставляем не по точному тексту названия (он может
+// чуть отличаться пробелами/пунктуацией), а по числу и знаку "более/менее"
+// внутри названия отдела. Это устойчивее к мелким расхождениям в тексте.
+const SEGMENT_THRESHOLDS = [
+  { letters: ['A'],               cmp: '>', amount: 50000000 },
+  { letters: ['B'],               cmp: '>', amount: 10000000 },
+  { letters: ['C'],               cmp: '>', amount: 6000000  },
+  { letters: ['D'],               cmp: '>', amount: 3000000  },
+  { letters: ['E','F','G','H'],   cmp: '<', amount: 3000000  },
+];
+// Достаём из названия отдела число (склеивая группы цифр) и знак сравнения.
+// "Лиды от ТМ (сегмент > 50 000 000 р.)" → {cmp:'>', amount:50000000}
+// "Лиды от ТМ (сегмент менее 3 000 000 р.)" → {cmp:'<', amount:3000000}
+function parseDeptThreshold(name) {
+  const n = String(name || '');
+  if (!/лиды от тм/i.test(n) || !/сегмент/i.test(n)) return null;
+  const numMatch = n.match(/\d[\d\s]*\d|\d/);
+  if (!numMatch) return null;
+  const amount = parseInt(numMatch[0].replace(/\s/g, ''), 10);
+  const cmp = /менее|<|до\s/i.test(n) ? '<' : '>';
+  return { cmp, amount };
+}
+const STATUS_IDS = {
+  assigned  : '5324',
+  confirmed : '5325',
+  moved     : '5327',
+  done      : '5326',
+  cancel    : '5328',
+  given_tm  : '5329',
+};
+// ════════════════════════════════════════════════
+//  ЖУРНАЛ СТАТУСОВ ВСТРЕЧИ
+// ════════════════════════════════════════════════
+// Журнал хранится в поле F.journal. Формат строки: "ISODATE ключ".
+// Поле может быть "много значений" (массив строк) или одна строка с \n.
+// Ключи: assigned | confirmed | moved | done | cancel | given_tm
+// Разрешённые ключи статусов в журнале.
+const JOURNAL_KEYS = ['assigned','confirmed','moved','done','cancel','given_tm'];
+// Парсим значение поля-журнала в массив ключей статусов по порядку.
+function parseJournal(raw) {
+  let lines = [];
+  if (Array.isArray(raw)) lines = raw.map(String);
+  else if (raw) lines = String(raw).split(/\r?\n/);
+  return lines
+    .map(s => s.trim())
+    .filter(Boolean)
+    .map(s => {
+      const parts = s.split(/\s+/);
+      return parts[parts.length - 1]; // последний токен — ключ статуса
+    })
+    .filter(k => JOURNAL_KEYS.includes(k));
+}
+// Дописываем новую запись в журнал, если статус реально изменился.
+// Возвращаем новое значение поля (массив — под "много значений").
+function appendJournal(raw, newStatusKey) {
+  let lines = [];
+  if (Array.isArray(raw)) lines = raw.map(String).filter(Boolean);
+  else if (raw) lines = String(raw).split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  const keys = parseJournal(raw);
+  const last = keys[keys.length - 1];
+  // Не дублируем, если последний статус тот же (кроме assigned — повторное
+  // назначение важно фиксировать для "назначили повторно").
+  if (last === newStatusKey && newStatusKey !== 'assigned') return lines;
+  const stamp = new Date().toISOString().slice(0, 16); // YYYY-MM-DDTHH:MM
+  lines.push(stamp + ' ' + newStatusKey);
+  return lines;
+}
+const SLOTS = ['9:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00','21:00'];
+const CSS   = {assigned:'s-assigned',confirmed:'s-confirmed',done:'s-done',moved:'s-moved',cancel:'s-cancel',own:'s-own',given_tm:'s-giventm'};
+// ════════════════════════════════════════════════
+//  СОСТОЯНИЕ
+// ════════════════════════════════════════════════
+let period         = 'day';
+let currentDate    = new Date();
+let dateFrom       = null;
+let dateTo         = null;
+let allEntries     = [];
+let prevEntries    = [];   // встречи предыдущего периода (для стрелок динамики)
+let managers       = [];
+let tms            = [];
+let userNameById   = {};   // ID пользователя → имя (для строк сетки по всем менеджерам)
+let editId         = null, modalMgr, modalSlot, modalDate;
+// ── Сегментация селлера ──
+let segmentFieldItems = [];   // [{id, letter, label}] — расшифровка списка UF_CRM_1730551844
+let leadSources = [];         // [{id, name}] — справочник источников лида (crm.status SOURCE)
+let leadSourceName = {};      // SOURCE_ID → название источника
+// Коды полей встречи в СДЕЛКАХ (определяются автоматически по названию поля,
+// т.к. в сделках коды свои). Журнал сделки известен явно.
+let DF = null;                // {date,status,manager,tm,segment,journal,tmqual} или null если не найдено
+let segmentIdToLetter = {};   // id значения поля → буква (A/C/D/E/F/G/H)
+let segmentDeptIds    = {};   // буква сегмента → ID отдела в Б24
+let segmentManagers   = {};   // буква сегмента → [{id,name}] менеджеры этого отдела
+let activeSegmentId   = '';   // текущий выбранный сегмент в тулбаре (фильтр по всей сетке)
+let tmqualItems       = [];   // [{id,label}] — значения поля "Статус ТМ квалификации" (UF_CRM_1721715916)
+// Контекст — из URL-параметров (передаётся при открытии из карточки лида/сделки)
+const URL_PARAMS  = new URLSearchParams(window.location.search);
+let currentLeadId = URL_PARAMS.get('lead_id') || null;
+let currentDealId = URL_PARAMS.get('deal_id') || null;
+let currentDealEntryId = null; // id встречи-сделки, открытой из карточки сделки
+// Активная сущность встречи: где сейчас живёт встреча (лид или сделка).
+// {type:'lead'|'deal', id} — сюда пишем при редактировании.
+let activeEntity = null;
+let autoJumpDone  = false; // дату шахматки под дату встречи лида переключаем только раз
+let currentUserId = '';    // ID текущего залогиненного пользователя (для прав)
+let currentUserIsAdmin = false; // админ видит/меняет всё
+let modalEntityId   = null;     // ID лида/сделки, открытого в модалке (для ссылки)
+let modalEntityType = 'lead';
+let currentDomain = URL_PARAMS.get('DOMAIN') || '';
+// Б24 передаёт PLACEMENT и PLACEMENT_OPTIONS через URL после нашего редиректа через Worker.
+// Парсим их и определяем лид/сделку — это работает даже когда BX24.js не отвечает.
+(function parsePlacementFromUrl() {
+  try {
+    const placement = URL_PARAMS.get('PLACEMENT') || '';
+    const optsRaw   = URL_PARAMS.get('PLACEMENT_OPTIONS') || '';
+    if (!placement || !optsRaw) return;
+    const opts = JSON.parse(optsRaw);
+    const id = opts.ID || opts.id || opts.ENTITY_ID || opts.entityId;
+    if (!id) return;
+    if (placement === 'CRM_LEAD_DETAIL_TAB' || placement === 'CRM_LEAD_LIST_MENU') {
+      currentLeadId = String(id);
+    } else if (placement === 'CRM_DEAL_DETAIL_TAB' || placement === 'CRM_DEAL_LIST_MENU') {
+      currentDealId = String(id);
+    }
+  } catch (e) { /* ignore */ }
+})();
+// ════════════════════════════════════════════════
+//  API — прямые вызовы вебхука Б24
+// ════════════════════════════════════════════════
+// Одиночный вызов (add/update/delete)
+async function apiOne(method, params = {}) {
+  const r = await fetch(WEBHOOK + method, {
+    method : 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body   : JSON.stringify(params),
+  });
+  // Даже при HTTP 400 Битрикс кладёт описание ошибки в тело — читаем его,
+  // чтобы видеть, КАКОЕ поле отклонено, а не безликое "HTTP 400".
+  let d = null;
+  try { d = await r.json(); } catch (e) { /* тело не JSON */ }
+  if (d && d.error) {
+    const msg = d.error_description || d.error;
+    log('❌ ' + method + ' → ' + msg);
+    throw new Error(msg);
+  }
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return d ? d.result : null;
+}
+// Одна страница "как есть" (с total/next), не бросает на ошибке фильтра
+async function apiPage(method, params = {}) {
+  const r = await fetch(WEBHOOK + method, {
+    method : 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body   : JSON.stringify(params),
+  });
+  return r.json();
+}
+// Вызов с параллельной пагинацией (list-методы)
+async function apiAll(method, params = {}) {
+  // Первая страница — узнаём total
+  const r0 = await fetch(WEBHOOK + method, {
+    method : 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body   : JSON.stringify({ ...params, start: 0 }),
+  });
+  if (!r0.ok) throw new Error('HTTP ' + r0.status);
+  const d0 = await r0.json();
+  if (d0.error) throw new Error(d0.error_description || d0.error);
+  const all = Array.isArray(d0.result) ? [...d0.result] : [];
+  const total = d0.total || 0;
+  if (!d0.next || all.length >= total) return all;
+  // Оставшиеся страницы — параллельно, но не более 3 одновременно
+  const starts = [];
+  for (let s = d0.next; s < total; s += 50) starts.push(s);
+  for (let i = 0; i < starts.length; i += 5) {
+    const batch = starts.slice(i, i + 5);
+    const pages = await Promise.all(batch.map(start =>
+      fetch(WEBHOOK + method, {
+        method : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body   : JSON.stringify({ ...params, start }),
+      }).then(r => r.json())
+    ));
+    for (const page of pages) {
+      if (Array.isArray(page.result)) all.push(...page.result);
+    }
+  }
+  return all;
+}
+// ════════════════════════════════════════════════
+//  ПРОСТОЙ КЭШ (localStorage)
+// ════════════════════════════════════════════════
+function cacheGet(key, ttlMs) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    const { t, data } = JSON.parse(raw);
+    if (Date.now() - t > ttlMs) return null;
+    return data;
+  } catch (e) { return null; }
+}
+function cacheSet(key, data) {
+  try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), data })); } catch (e) {}
+}
+// ════════════════════════════════════════════════
+//  ПОЛЬЗОВАТЕЛИ
+// ════════════════════════════════════════════════
+// Доп. менеджеры, которых всегда показываем в сетке (напр., для тестирования).
+const EXTRA_MANAGERS = [{ id: '5', name: 'Валерия Кирпичникова (тест)' }];
+function addExtraManagers() {
+  EXTRA_MANAGERS.forEach(x => { if (!managers.find(m => m.id === x.id)) managers.push(x); });
+}
+async function loadUsers(force = false) {
+  try {
+    const cached = !force && cacheGet('sh_users_premium_v2', 60 * 60 * 1000);
+    if (cached) {
+      managers = cached.managers;
+      tms      = cached.tms;
+      addExtraManagers();
+      log('👥 Менеджеры: ' + managers.length + '  📞 ТМ: ' + tms.length + ' (кэш)');
+      const sel = document.getElementById('mgr-filter');
+      if (sel) {
+        const cur = sel.value;
+        sel.innerHTML = '<option value="">Все менеджеры</option>' +
+          managers.map(m => `<option value="${m.id}"${m.id===cur?' selected':''}>${m.name}</option>`).join('');
+      }
+      return;
+    }
+    // Загружаем менеджеров и ТМ параллельно
+    const [listOP, listTM] = await Promise.all([
+      apiAll('user.get', { filter: { ACTIVE: true, UF_DEPARTMENT: 17  }, select: ['ID','NAME','LAST_NAME','PERSONAL_PHOTO'] }),
+      apiAll('user.get', { filter: { ACTIVE: true, UF_DEPARTMENT: 148 }, select: ['ID','NAME','LAST_NAME','PERSONAL_PHOTO'] }),
+    ]);
+    const toUser = u => ({ id: String(u.ID), name: (u.NAME + ' ' + u.LAST_NAME).trim(), photo: u.PERSONAL_PHOTO || '' });
+    managers = listOP.map(toUser);
+    tms      = listTM.map(toUser);
+    addExtraManagers();
+    cacheSet('sh_users_premium_v2', { managers, tms });
+    log('👥 Менеджеры: ' + managers.length + '  📞 ТМ: ' + tms.length);
+    const sel = document.getElementById('mgr-filter');
+    if (sel) {
+      const cur = sel.value;
+      sel.innerHTML = '<option value="">Все менеджеры</option>' +
+        managers.map(m => `<option value="${m.id}"${m.id===cur?' selected':''}>${m.name}</option>`).join('');
+    }
+  } catch (e) {
+    log('⚠️ loadUsers: ' + e.message);
+    managers = []; tms = [];
+  }
+}
+// ════════════════════════════════════════════════
+//  СЕГМЕНТАЦИЯ СЕЛЛЕРА (UF_CRM_1730551844)
+// ════════════════════════════════════════════════
+// Буква сегмента в списке Б24 может быть набрана КИРИЛЛИЦЕЙ (А, В, С, Е, Н...),
+// а SEGMENT_THRESHOLDS/segmentDeptIds используют ЛАТИНИЦУ (A, B, C, E, H...).
+// Внешне буквы неотличимы, но это разные символы — из-за этого фильтр по
+// сегменту "не находил" сотрудников. Приводим к латинице.
+function normalizeSegLetter(ch) {
+  const up = String(ch || '').toUpperCase();
+  const cyr2lat = {
+    'А':'A','В':'B','С':'C','Е':'E','Н':'H','К':'K','М':'M','О':'O',
+    'Р':'P','Т':'T','Х':'X','У':'Y'
+    // D, F, G — латинских двойников в кириллице нет, останутся как есть
+  };
+  return cyr2lat[up] || up;
+}
+// Расшифровываем список значений поля (crm.lead.fields):
+//  - сегментацию UF_CRM_1730551844 (буква A/C/D/...),
+//  - статус встречи UF_CRM_SH_MSTATUS (Назначена/Подтверждена/Проведена/Перенесена/Отдано в ТМ),
+//    и подменяем захардкоженные STATUS_IDS реальными ID из Б24 (по тексту).
+async function loadSegmentField(force = false) {
+  try {
+    const fields = await apiOne('crm.lead.fields', {});
+    // ── Статус встречи ──
+    resolveStatusIds(fields);
+    // ── Статус ТМ квалификации лида (UF_CRM_1721715916) ──
+    const tqDef = fields && fields[F.tmqual];
+    tmqualItems = (tqDef && Array.isArray(tqDef.items))
+      ? tqDef.items.map(it => ({ id: String(it.ID), label: String(it.VALUE || '') }))
+      : [];
+    if (tmqualItems.length) log('🏷️ Статусы ТМ квалификации: ' + tmqualItems.length + ' значений');
+    // ── Сегментация ──
+    const fieldDef = fields && fields[F.segment];
+    if (!fieldDef || !Array.isArray(fieldDef.items)) {
+      log('⚠️ Поле ' + F.segment + ' не найдено или не является списком (crm.lead.fields). ' +
+          'Проверьте код поля и его тип (должен быть "Список").');
+      segmentFieldItems = []; segmentIdToLetter = {};
+      return;
+    }
+    segmentFieldItems = fieldDef.items.map(it => {
+      const value = String(it.VALUE || '');
+      const m = value.match(/^\s*([A-Za-zА-Яа-я])\s*[-—]/); // "A - 50 млн..." → "A"
+      const letter = m ? normalizeSegLetter(m[1]) : null;
+      return { id: String(it.ID), letter, label: value };
+    });
+    segmentIdToLetter = {};
+    segmentFieldItems.forEach(it => { if (it.letter) segmentIdToLetter[it.id] = it.letter; });
+    log('🏷️ Сегменты найдены: ' + segmentFieldItems.map(i => `${i.letter || '?'}(id${i.id})`).join(', '));
+    fillSegmentFilterSelect();
+    const unmatched = segmentFieldItems.filter(i => !i.letter);
+    if (unmatched.length) {
+      log('⚠️ Не удалось распознать букву сегмента в: ' + unmatched.map(i => i.label).join(' | ') +
+          ' — проверьте формат текста в списке Б24 (ожидается "X - ...").');
+    }
+  } catch (e) {
+    log('⚠️ loadSegmentField: ' + e.message);
+    segmentFieldItems = []; segmentIdToLetter = {};
+  }
+}
+// Сопоставляем ключи статусов с реальными ID значений списка UF_CRM_SH_MSTATUS
+// по тексту. Так статус сохраняется корректно даже если захардкоженные ID
+// устарели/не совпадают с порталом.
+function resolveStatusIds(fields) {
+  try {
+    const def = fields && fields[F.status];
+    if (!def || !Array.isArray(def.items)) {
+      log('⚠️ Поле статуса ' + F.status + ' не список — использую захардкоженные STATUS_IDS.');
+      return;
+    }
+    const byText = (re) => {
+      const it = def.items.find(i => re.test(String(i.VALUE || '')));
+      return it ? String(it.ID) : null;
+    };
+    const map = {
+      assigned  : byText(/назнач/i),
+      confirmed : byText(/подтвер/i),
+      moved     : byText(/перенес/i),
+      done      : byText(/провед/i),
+      cancel    : byText(/отмен/i),
+      given_tm  : byText(/отдан/i),   // "Отдано в ТМ"
+    };
+    let changed = 0;
+    Object.keys(map).forEach(k => {
+      if (map[k] && map[k] !== STATUS_IDS[k]) { STATUS_IDS[k] = map[k]; changed++; }
+    });
+    log('🏳️ Статусы встречи (' + F.status + '): ' +
+        Object.keys(STATUS_IDS).map(k => k + '=' + (STATUS_IDS[k] || '—')).join(', ') +
+        (changed ? ' (обновлено из Б24: ' + changed + ')' : ''));
+    const miss = Object.keys(map).filter(k => !map[k]);
+    if (miss.length) {
+      log('⚠️ Не нашёл в списке статусов значения для: ' + miss.join(', ') +
+          '. Доступные: ' + def.items.map(i => i.VALUE).join(' | ') +
+          (miss.includes('given_tm') ? ' — добавьте в список UF_CRM_SH_MSTATUS значение "Отдано в ТМ".' : ''));
+    }
+  } catch (e) {
+    log('⚠️ resolveStatusIds: ' + e.message);
+  }
+}
+// Находим ID отделов по названию (department.get) и грузим их сотрудников.
+async function loadSegmentDepartments(force = false) {
+  try {
+    const allDepts = await apiAll('department.get', {});
+    log('🏢 Всего отделов в Б24: ' + allDepts.length);
+    // Разбираем все отделы вида "Лиды от ТМ (сегмент ...)" и вытаскиваем порог
+    const candidates = allDepts
+      .map(d => ({ id: String(d.ID), name: String(d.NAME || ''), th: parseDeptThreshold(d.NAME) }))
+      .filter(d => d.th);
+    log('🏢 Отделов "Лиды от ТМ (сегмент ...)" найдено: ' + candidates.length +
+        (candidates.length ? ' — ' + candidates.map(c => c.name + ' [' + c.th.cmp + c.th.amount + ']').join(' | ') : ''));
+    segmentDeptIds = {};
+    SEGMENT_THRESHOLDS.forEach(({ letters, cmp, amount }) => {
+      const dep = candidates.find(c => c.th.cmp === cmp && c.th.amount === amount);
+      if (dep) {
+        letters.forEach(letter => { segmentDeptIds[letter] = dep.id; });
+        log('🏢 Сегмент ' + letters.join(',') + ' → отдел "' + dep.name + '" (id=' + dep.id + ')');
+      } else {
+        log('⚠️ Не найден отдел под порог ' + cmp + amount + ' (буквы: ' + letters.join(',') + ').');
+      }
+    });
+    // Забираем ВСЕХ активных пользователей один раз и раскладываем по отделам на клиенте.
+    const allUsers = await apiAll('user.get', { filter: { ACTIVE: true }, select: ['ID','NAME','LAST_NAME','PERSONAL_PHOTO','UF_DEPARTMENT'] });
+    log('👥 Всего активных пользователей: ' + allUsers.length);
+    allUsers.forEach(u => { userNameById[String(u.ID)] = ((u.NAME || '') + ' ' + (u.LAST_NAME || '')).trim() || ('ID ' + u.ID); });
+    const uniqueDeptIds = [...new Set(Object.values(segmentDeptIds))];
+    const usersByDept = {};
+    uniqueDeptIds.forEach(deptId => { usersByDept[deptId] = []; });
+    allUsers.forEach(u => {
+      let deps = u.UF_DEPARTMENT;
+      if (!Array.isArray(deps)) deps = deps != null ? [deps] : [];
+      const depSet = deps.map(String);
+      uniqueDeptIds.forEach(deptId => {
+        if (depSet.includes(String(deptId))) {
+          usersByDept[deptId].push({ id: String(u.ID), name: ((u.NAME || '') + ' ' + (u.LAST_NAME || '')).trim() });
+        }
+      });
+    });
+    segmentManagers = {};
+    Object.keys(segmentDeptIds).forEach(letter => {
+      segmentManagers[letter] = usersByDept[segmentDeptIds[letter]] || [];
+    });
+    uniqueDeptIds.forEach(deptId => {
+      const list = usersByDept[deptId] || [];
+      log('🏢 Отдел id=' + deptId + ': ' + list.length + ' чел.' +
+          (list.length ? ' — ' + list.map(m => m.name).join(', ') : ' (ПУСТО — проверьте состав отдела в Б24)'));
+    });
+    log('🏢 Итог по сегментам: ' + Object.keys(segmentDeptIds).map(k => k + '=' + segmentDeptIds[k] + ' (' + (segmentManagers[k]||[]).length + ' чел.)').join(', '));
+  } catch (e) {
+    log('⚠️ loadSegmentDepartments: ' + e.message);
+    segmentDeptIds = {}; segmentManagers = {};
+  }
+}
+// Справочник источников лида (crm.status, ENTITY_ID = SOURCE).
+// SOURCE_ID лида → человекочитаемое название (Сайт, Звонок, Авито…).
+async function loadLeadSources(force = false) {
+  try {
+    const cached = !force && cacheGet('sh_lead_sources', 12 * 60 * 60 * 1000);
+    if (cached) {
+      leadSources = cached; leadSourceName = {};
+      leadSources.forEach(s => leadSourceName[s.id] = s.name);
+      log('📥 Источники лидов (кэш): ' + leadSources.length);
+      return;
+    }
+    const list = await apiAll('crm.status.list', { filter: { ENTITY_ID: 'SOURCE' }, order: { SORT: 'ASC' } });
+    leadSources = list.map(s => ({ id: String(s.STATUS_ID), name: String(s.NAME || s.STATUS_ID) }));
+    leadSourceName = {};
+    leadSources.forEach(s => leadSourceName[s.id] = s.name);
+    cacheSet('sh_lead_sources', leadSources);
+    log('📥 Источники лидов: ' + leadSources.map(s => s.name).join(', '));
+  } catch (e) {
+    log('⚠️ loadLeadSources: ' + e.message);
+    leadSources = []; leadSourceName = {};
+  }
+}
+// Автоопределение кодов полей встречи в СДЕЛКАХ.
+// Логика: берём названия наших полей из crm.lead.fields, затем в crm.deal.fields
+// ищем поля с такими же названиями и сохраняем их коды сделки. Журнал сделки
+// известен явно (F.journalDeal). Если что-то не нашлось — DF останется без него,
+// и отчёт по сделкам просто пропустит это поле (не сломается).
+async function loadDealFields(force = false) {
+  try {
+    const [leadF, dealF] = await Promise.all([
+      apiOne('crm.lead.fields', {}),
+      apiOne('crm.deal.fields', {}),
+    ]);
+    // Название → код в сделках
+    const dealTitleToCode = {};
+    Object.keys(dealF || {}).forEach(code => {
+      const t = (dealF[code] && dealF[code].title || '').trim().toLowerCase();
+      if (t) dealTitleToCode[t] = code;
+    });
+    const leadTitle = code => ((leadF[code] && leadF[code].title) || '').trim().toLowerCase();
+    const dealHasCode = code => !!(dealF && dealF[code]);
+    // Для каждого нужного поля: 1) если ТОТ ЖЕ код есть в сделках — берём его;
+    //                          2) иначе ищем поле сделки с тем же названием.
+    const wanted = { date:F.date, status:F.status, manager:F.manager, tm:F.tm, segment:F.segment, tmqual:F.tmqual, calId:F.calId };
+    DF = { journal: F.journalDeal };
+    if (DEAL_FIELDS_EXPLICIT.calId) DF.calId = DEAL_FIELDS_EXPLICIT.calId;
+    Object.keys(wanted).forEach(key => {
+      // 1) Явно заданный код имеет приоритет
+      if (DEAL_FIELDS_EXPLICIT[key]) { DF[key] = DEAL_FIELDS_EXPLICIT[key]; return; }
+      const leadCode = wanted[key];
+      // 2) тот же код существует в сделках
+      if (dealHasCode(leadCode)) { DF[key] = leadCode; return; }
+      // 3) поле сделки с тем же названием
+      const lt = leadTitle(leadCode);
+      if (lt && dealTitleToCode[lt]) { DF[key] = dealTitleToCode[lt]; return; }
+    });
+    cacheSet('sh_deal_fields_v6', DF);
+    const found = Object.keys(DF).filter(k => DF[k]);
+    log('🧩 Поля сделки определены: ' + found.map(k => k + '=' + DF[k]).join(', '));
+    const miss = ['date','status','manager','tm','segment'].filter(k => !DF[k]);
+    if (miss.length) {
+      log('⚠️ В сделках НЕ нашлись: ' + miss.join(', ') + '. Названия искомых полей: ' +
+          miss.map(k => k + '="' + leadTitle(wanted[k]) + '"').join(', ') +
+          '. Проверьте, что в сделках есть поля с такими названиями.');
+    }
+    // ── Карты перевода значений списков лид↔сделка (ID разные, текст одинаковый) ──
+    // Сегмент: лидовый ID → сделочный ID и обратно (сопоставляем по букве/тексту).
+    buildEnumMap('segment', leadF[F.segment], dealF[DF.segment]);
+    // Статус встречи: лидовый ID → сделочный ID (сопоставляем по тексту значения).
+    buildEnumMap('status', leadF[F.status], dealF[DF.status]);
+  } catch (e) {
+    log('⚠️ loadDealFields: ' + e.message);
+    DF = null;
+  }
+}
+// Карты перевода ID значений списков между лидом и сделкой (по тексту).
+const enumL2D = { segment:{}, status:{} };  // лидовый ID → сделочный ID
+const enumD2L = { segment:{}, status:{} };  // сделочный ID → лидовый ID
+function normEnumText(v) {
+  // Нормализуем текст значения: убираем кавычки, лишние пробелы, регистр,
+  // приводим кириллические буквы сегмента к латинице.
+  let s = String(v || '').toLowerCase().replace(/["'«»]/g,'').replace(/\s+/g,' ').trim();
+  const m = s.match(/^([a-zа-я])\s*[-—]/);
+  if (m) { const lat = normalizeSegLetter(m[1]); s = lat.toLowerCase() + s.slice(1); }
+  return s;
+}
+function buildEnumMap(kind, leadDef, dealDef) {
+  enumL2D[kind] = {}; enumD2L[kind] = {};
+  const li = (leadDef && leadDef.items) || [];
+  const di = (dealDef && dealDef.items) || [];
+  if (!li.length || !di.length) { log('ℹ️ Карта ' + kind + ' лид↔сделка: нет items ('+li.length+'/'+di.length+')'); return; }
+  const dealByText = {};
+  di.forEach(it => { dealByText[normEnumText(it.VALUE)] = String(it.ID); });
+  let matched = 0;
+  li.forEach(it => {
+    const t = normEnumText(it.VALUE);
+    if (dealByText[t]) {
+      enumL2D[kind][String(it.ID)] = dealByText[t];
+      enumD2L[kind][dealByText[t]] = String(it.ID);
+      matched++;
+    }
+  });
+  log('🔁 Карта ' + kind + ' лид↔сделка: сопоставлено ' + matched + ' из ' + li.length);
+}
+// Список менеджеров для выбранного значения сегмента (по ID значения поля).
+function managersForSegmentValue(segId) {
+  if (!segId) return null;
+  const letter = segmentIdToLetter[String(segId)];
+  if (!letter) { log('🔎 сегмент id=' + segId + ': буква не определена (segmentIdToLetter пуст?)'); return null; }
+  const list = segmentManagers[letter];
+  if (!list || !list.length) {
+    log('🔎 сегмент id=' + segId + ' → буква ' + letter + ', но segmentManagers[' + letter + '] пуст. ' +
+        'Ключи segmentManagers: ' + Object.keys(segmentManagers).join(',') || '(нет)');
+    return null;
+  }
+  return list;
+}
+function fillSegmentFilterSelect() {
+  const sel = document.getElementById('segment-filter');
+  if (!sel) return;
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">Все сегменты</option>' +
+    segmentFieldItems.map(i => `<option value="${i.id}"${i.id===cur?' selected':''}>${i.label}</option>`).join('');
+}
+// Тулбарный фильтр сегмента — ограничивает сетку менеджерами нужного отдела.
+function onSegmentFilterChange() {
+  activeSegmentId = document.getElementById('segment-filter').value;
+  renderGrid();
+  renderAnalytics();
+  if (currentView === 'decomp') renderDecomp();
+}
+// ════════════════════════════════════════════════
+//  ЛИДЫ → ВСТРЕЧИ
+// ════════════════════════════════════════════════
+async function loadEntries(from, to, force = false) {
+  try {
+    const SELECT = ['ID','TITLE','STATUS_ID','SOURCE_ID','ASSIGNED_BY_ID','CREATED_BY_ID', F.manager, F.date, F.status, F.tm, F.tmqual, F.segment, F.journal, F.calId];
+    const ORDER  = { [F.date]: 'ASC' };
+    const cacheKey = 'sh_leads_' + from + '_' + to;
+    let items = !force && cacheGet(cacheKey, 90 * 1000);
+    if (items) {
+      log('📅 За период: ' + items.length + ' (кэш)');
+      return items.map(item => mapLead(item));
+    }
+    const t0 = performance.now();
+    const fromISO = from + 'T00:00:00';
+    const toISO   = to   + 'T23:59:59';
+    const rangeFilter = { ['>=' + F.date]: fromISO, ['<=' + F.date]: toISO };
+    // Серверная фильтрация по диапазону дат — единственный путь.
+    const d0 = await apiPage('crm.lead.list', { filter: rangeFilter, select: SELECT, order: ORDER, start: 0 });
+    if (d0.error) {
+      log('❌ Ошибка фильтра по дате: ' + (d0.error_description || d0.error));
+      setStatus('Ошибка фильтра: ' + (d0.error_description || d0.error), 'error');
+      return [];
+    }
+    items = Array.isArray(d0.result) ? [...d0.result] : [];
+    const total = d0.total || 0;
+    if (total === 0) {
+      log('📅 За период встреч нет (0 лидов)');
+      cacheSet(cacheKey, []);
+      return [];
+    }
+    // 🛑 СТОП-КРАН: если Б24 вернул больше 200 лидов на одну дату/период —
+    // серверный фильтр по UF-полю не работает (вернул всю базу).
+    const HARD_LIMIT = 200;
+    if (total > HARD_LIMIT) {
+      log('🛑 Б24 вернул ' + total + ' лидов — фильтр по UF-дате не работает. Беру только первые 50.');
+      setStatus('Фильтр Б24 не работает по UF-полю (total=' + total + ')', 'error');
+    } else if (d0.next && items.length < total) {
+      // Догружаем остальные страницы параллельно
+      const starts = [];
+      for (let s = d0.next; s < total; s += 50) starts.push(s);
+      for (let i = 0; i < starts.length; i += 5) {
+        const batch = starts.slice(i, i + 5);
+        const pages = await Promise.all(batch.map(start =>
+          apiPage('crm.lead.list', { filter: rangeFilter, select: SELECT, order: ORDER, start })
+        ));
+        for (const page of pages) if (Array.isArray(page.result)) items.push(...page.result);
+      }
+    }
+    log('✅ Загружено: ' + items.length + '/' + total + ' за ' + Math.round(performance.now() - t0) + 'мс');
+    // Подстраховка — фильтрация по периоду на клиенте
+    const filtered = items.filter(item => {
+      const d = (item[F.date] || '').slice(0, 10);
+      return d >= from && d <= to;
+    });
+    cacheSet(cacheKey, filtered);
+    log('📅 За период (лиды): ' + filtered.length + ' (' + Math.round(performance.now() - t0) + 'мс)');
+    const leadEntries = filtered.map(item => mapLead(item));
+    // ── Догружаем СДЕЛКИ-встречи за тот же период и дедуплицируем ──
+    let dealEntries = [];
+    try {
+      dealEntries = await loadDealEntries(from, to);
+    } catch (e) {
+      log('⚠️ Сделки не загружены: ' + e.message);
+    }
+    // ── Дедупликация лид/сделка ──
+    // Сконвертированный лид (STATUS_ID=CONVERTED) не показываем в сетке:
+    // его встреча живёт в сделке. Это работает даже если сделка не загрузилась.
+    const convertedLeadIds = new Set(dealEntries.map(d => d.leadId).filter(Boolean));
+    const leadsKept = leadEntries.filter(l =>
+      !l.converted && !convertedLeadIds.has(String(l.id))
+    );
+    const droppedConverted = leadEntries.length - leadsKept.length;
+    if (dealEntries.length || droppedConverted) {
+      log('🔗 Лид+сделка: лидов ' + leadEntries.length + ', сделок ' + dealEntries.length +
+          ', убрано сконвертированных лидов ' + droppedConverted);
+      return [...leadsKept, ...dealEntries];
+    }
+    return leadEntries;
+  } catch (e) {
+    setStatus('Ошибка загрузки: ' + e.message, 'error');
+    log('❌ loadEntries: ' + e.message);
+    return [];
+  }
+}
+// Загрузка СДЕЛОК-встреч за период (по дате встречи в поле сделки DF.date).
+// Возвращает массив mapped-встреч с entity='deal'. Требует, чтобы DF.date был найден.
+async function loadDealEntries(from, to) {
+  if (!DF || !DF.date) { log('ℹ️ Сделки пропущены: не определено поле даты встречи в сделках.'); return []; }
+  const cacheKey = 'sh_deals_' + from + '_' + to;
+  const cached = cacheGet(cacheKey, 90 * 1000);
+  if (cached) { log('📅 Сделки за период: ' + cached.length + ' (кэш)'); return cached.map(mapDeal).filter(Boolean); }
+  const SELECT = ['ID','TITLE','STATUS_ID','SOURCE_ID','ASSIGNED_BY_ID','CREATED_BY_ID','LEAD_ID',
+                  DF.date, DF.status, DF.manager, DF.tm, DF.segment, DF.tmqual, DF.journal, DF.calId].filter(Boolean);
+  const rangeFilter = { ['>=' + DF.date]: from + 'T00:00:00', ['<=' + DF.date]: to + 'T23:59:59' };
+  const ORDER = { [DF.date]: 'ASC' };
+  const d0 = await apiPage('crm.deal.list', { filter: rangeFilter, select: SELECT, order: ORDER, start: 0 });
+  if (d0.error) { log('⚠️ crm.deal.list: ' + (d0.error_description || d0.error)); return []; }
+  let items = Array.isArray(d0.result) ? [...d0.result] : [];
+  const total = d0.total || 0;
+  if (total > 200) {
+    log('🛑 Сделок ' + total + ' — фильтр по UF-дате не сработал, беру первые ' + items.length + '.');
+  } else if (d0.next && items.length < total) {
+    const starts = [];
+    for (let s = d0.next; s < total; s += 50) starts.push(s);
+    for (let i = 0; i < starts.length; i += 5) {
+      const batch = starts.slice(i, i + 5);
+      const pages = await Promise.all(batch.map(start =>
+        apiPage('crm.deal.list', { filter: rangeFilter, select: SELECT, order: ORDER, start })));
+      for (const page of pages) if (Array.isArray(page.result)) items.push(...page.result);
+    }
+  }
+  const filtered = items.filter(it => { const d = (it[DF.date] || '').slice(0,10); return d >= from && d <= to; });
+  cacheSet(cacheKey, filtered);
+  log('📅 Сделки за период: ' + filtered.length);
+  return filtered.map(mapDeal).filter(Boolean);
+}
+function mapLead(item) {
+  const dt   = item[F.date] || '';
+  const date = dt.slice(0, 10);
+  const hh   = parseInt(dt.slice(11, 13));
+  const slot = (isNaN(hh) ? 9 : hh) + ':00';        // час-корзина для сетки
+  const time = dt.length >= 16 ? dt.slice(11, 16) : slot;  // точное время HH:MM (с минутами)
+  // Текущий статус берём ИЗ ЖУРНАЛА (F.journal) — это надёжный источник,
+  // т.к. поле статуса F.status в лидах может отсутствовать/не записываться.
+  // Последняя запись журнала = текущий статус. Фолбэк — поле статуса и STATUS_ID.
+  const jseq = parseJournal(item[F.journal]);
+  let statusKey;
+  if (jseq.length) {
+    statusKey = jseq[jseq.length - 1];
+  } else {
+    const rawStatus = item[F.status];
+    const statusArr = Array.isArray(rawStatus)
+      ? rawStatus.map(String)
+      : (rawStatus ? [String(rawStatus)] : []);
+    statusKey = 'assigned';
+    if      (statusArr.includes(STATUS_IDS.done))                      statusKey = 'done';
+    else if (statusArr.includes(STATUS_IDS.moved))                     statusKey = 'moved';
+    else if (STATUS_IDS.given_tm && statusArr.includes(STATUS_IDS.given_tm)) statusKey = 'given_tm';
+    else if (statusArr.includes(STATUS_IDS.confirmed))                 statusKey = 'confirmed';
+    else if (statusArr.includes(STATUS_IDS.assigned))                  statusKey = 'assigned';
+    else if (item.STATUS_ID === 'WON')                                 statusKey = 'done';
+    else if (item.STATUS_ID === 'JUNK')                                statusKey = 'cancel';
+  }
+  // ── Авто-отмена по логам/времени ──
+  // Если встреча в прошлом и всё ещё "Назначена" (не подтверждена, статус не менялся) —
+  // считаем её отменённой автоматически. Подтверждённые/перенесённые/проведённые не трогаем.
+  let autoCancel = false;
+  if (statusKey === 'assigned' && dt) {
+    const t = new Date(dt).getTime();
+    if (!isNaN(t) && t < Date.now()) { statusKey = 'cancel'; autoCancel = true; }
+  }
+  const hasTM   = !!(item[F.tm]);
+  const source  = hasTM ? 'tm' : 'own';
+  // UF_CRM_1781713296 может вернуться массивом или строкой/числом. Нормализуем к строковому ID.
+  let rawMgr = item[F.manager];
+  if (Array.isArray(rawMgr)) rawMgr = rawMgr[0];
+  const mgrFromField = rawMgr ? String(rawMgr) : '';
+  const mgrId   = mgrFromField || String(item.ASSIGNED_BY_ID || '');
+  return {
+    id: String(item.ID), mgr: mgrId,
+    date, slot, time, autoCancel, source,
+    tm       : String(item[F.tm] || ''),
+    client   : String(item.TITLE || ''),
+    status   : statusKey,
+    segment  : String(item[F.segment] || ''), // ID значения списка UF_CRM_1730551844
+    assigned : String(item.ASSIGNED_BY_ID || ''),  // ответственный лида
+    creator  : String(item.CREATED_BY_ID || ''),   // кто создал лид
+    entity   : 'lead',                              // тип сущности (лид/сделка)
+    journal  : item[F.journal] || '',               // сырой журнал статусов
+    calId    : String(item[F.calId] || ''),         // ID события календаря
+    sourceId : String(item.SOURCE_ID || ''),        // источник лида (SOURCE_ID: WEB/CALL/AVITO…)
+    converted: item.STATUS_ID === 'CONVERTED',      // лид сконвертирован в сделку
+    tmqual   : Array.isArray(item[F.tmqual]) ? item[F.tmqual].map(String)
+               : (item[F.tmqual] ? [String(item[F.tmqual])] : []),   // статус ТМ квалификации
+  };
+}
+// Маппер СДЕЛКИ. Переименовываем deal-поля в лидовые коды по карте DF и
+// переиспользуем mapLead (вся логика статусов/журнала общая). Помечаем entity='deal'.
+function mapDeal(item) {
+  if (!DF) return null;
+  const shim = {
+    ID: item.ID, TITLE: item.TITLE, STATUS_ID: item.STATUS_ID,
+    SOURCE_ID: item.SOURCE_ID, ASSIGNED_BY_ID: item.ASSIGNED_BY_ID, CREATED_BY_ID: item.CREATED_BY_ID,
+  };
+  if (DF.date)    shim[F.date]    = item[DF.date];
+  // Статус и сегмент — переводим сделочный ID значения в лидовый (списки разные).
+  if (DF.status)  shim[F.status]  = enumD2L.status[String(item[DF.status])] || item[DF.status];
+  if (DF.manager) shim[F.manager] = item[DF.manager];
+  if (DF.tm)      shim[F.tm]      = item[DF.tm];
+  if (DF.segment) shim[F.segment] = enumD2L.segment[String(item[DF.segment])] || item[DF.segment];
+  if (DF.tmqual)  shim[F.tmqual]  = item[DF.tmqual];
+  if (DF.journal) shim[F.journal] = item[DF.journal];
+  if (DF.calId)   shim[F.calId]   = item[DF.calId];
+  const mapped = mapLead(shim);
+  mapped.entity = 'deal';
+  mapped.leadId = String(item.LEAD_ID || '');  // из какого лида создана (для дедупликации)
+  return mapped;
+}
+// ════════════════════════════════════════════════
+//  КАЛЕНДАРЬ МЕНЕДЖЕРА
+// ════════════════════════════════════════════════
+function fmtCalDT(d) {
+  const p = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':00';
+}
+// ISO-время для CRM-дел: YYYY-MM-DDTHH:MM:SS
+function fmtActDT(d) {
+  const p = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':00';
+}
+// Запасной вариант, когда у вебхука нет права «Календарь»:
+// создаём/обновляем CRM-дело «Встреча», привязанное к лиду. Требует только право crm.
+// Отображается у менеджера в планировщике и в таймлайне лида.
+async function syncActivity(leadId, mgrId, start, title, existingCalId) {
+  const end = new Date(start.getTime() + 60 * 60 * 1000);
+  const fields = {
+    OWNER_TYPE_ID: 1,                 // 1 = лид
+    OWNER_ID: parseInt(leadId),
+    TYPE_ID: 1,                       // 1 = встреча
+    SUBJECT: title || 'Встреча',
+    START_TIME: fmtActDT(start),
+    END_TIME: fmtActDT(end),
+    RESPONSIBLE_ID: parseInt(mgrId),
+    COMPLETED: 'N',
+    PRIORITY: 2,
+    DESCRIPTION: 'Встреча из шахматки. Лид #' + leadId,
+    COMMUNICATIONS: [{ ENTITY_ID: parseInt(leadId), ENTITY_TYPE_ID: 1 }],
+  };
+  const actId = (existingCalId && String(existingCalId).indexOf('act:') === 0)
+    ? String(existingCalId).slice(4) : '';
+  if (actId) {
+    await apiOne('crm.activity.update', { id: parseInt(actId), fields });
+    log('🗓️ Дело «Встреча» обновлено (#' + actId + ') у менеджера ' + mgrId);
+    return 'act:' + actId;
+  }
+  const newId = await apiOne('crm.activity.add', { fields });
+  try { await apiOne('crm.lead.update', { id: parseInt(leadId), fields: { [F.calId]: 'act:' + newId } }); } catch (e) {}
+  log('🗓️ Дело «Встреча» создано (#' + newId + ') у менеджера ' + mgrId);
+  return 'act:' + newId;
+}
+// Создаём/обновляем встречу у менеджера.
+// Сначала пробуем настоящий календарь (право «Календарь»), при отсутствии прав —
+// запасной вариант через CRM-дело «Встреча» (право crm, есть всегда).
+async function syncCalendar(leadId, mgrId, dtVal, title, existingCalId, isDeal) {
+  if (!mgrId || !dtVal) return existingCalId || '';
+  const start = new Date(dtVal);
+  if (isNaN(start)) return existingCalId || '';
+  // Куда писать обратно ID события календаря: в сделку или в лид.
+  const writeCalId = async (evId) => {
+    try {
+      if (isDeal && DF && DF.calId) {
+        await apiOne('crm.deal.update', { id: parseInt(leadId), fields: { [DF.calId]: String(evId) } });
+      } else if (!isDeal) {
+        await apiOne('crm.lead.update', { id: parseInt(leadId), fields: { [F.calId]: String(evId) } });
+      }
+    } catch (e) { /* поле calId может отсутствовать в сделке — не критично */ }
+  };
+  if (existingCalId && String(existingCalId).indexOf('act:') === 0) {
+    try { return await syncActivity(leadId, mgrId, start, title, existingCalId); }
+    catch (e) { log('⚠️ Не удалось обновить дело «Встреча»: ' + e.message); return existingCalId; }
+  }
+  const params = {
+    type: 'user', ownerId: parseInt(mgrId),
+    name: title || 'Встреча',
+    from: fmtCalDT(start),
+    to:   fmtCalDT(new Date(start.getTime() + 60 * 60 * 1000)),
+    skipTime: 'N',
+    description: 'Встреча из шахматки. ' + (isDeal ? 'Сделка' : 'Лид') + ' #' + leadId,
+    accessibility: 'busy',
+    attendees: [parseInt(mgrId)],
+    host: parseInt(mgrId),
+  };
+  try {
+    if (existingCalId) {
+      // Проверяем, что событие ещё существует (могли удалить вручную).
+      // Если его нет — не пытаемся обновлять "пустоту", а создаём заново.
+      let exists = false;
+      try {
+        const ev = await apiOne('calendar.event.getbyid', { id: parseInt(existingCalId) });
+        const evObj = Array.isArray(ev) ? ev[0] : ev;
+        exists = !!(evObj && evObj.ID);
+        if (evObj) log('🔎 Событие #' + existingCalId + ': владелец OWNER_ID=' + (evObj.OWNER_ID||evObj.CAL_TYPE) + ', ожидался менеджер ' + mgrId);
+      } catch (e) { exists = false; }
+      if (exists) {
+        await apiOne('calendar.event.update', { id: parseInt(existingCalId), ...params });
+        log('📅 Событие календаря обновлено (#' + existingCalId + ') у менеджера ' + mgrId);
+        return existingCalId;
+      }
+      log('ℹ️ Прежнее событие #' + existingCalId + ' не найдено — создаю новое.');
+      // проваливаемся ниже к созданию
+    }
+    const evId = await apiOne('calendar.event.add', params);
+    await writeCalId(evId);
+    log('📅 Событие календаря создано (#' + evId + ') у менеджера ' + mgrId);
+    return String(evId);
+  } catch (e) {
+    if (/scope/i.test(e.message) || /401/.test(e.message)) {
+      log('ℹ️ Нет права «Календарь» — ставлю встречу как CRM-дело (запасной вариант).');
+      try { return await syncActivity(leadId, mgrId, start, title, existingCalId); }
+      catch (e2) { log('⚠️ Запасной вариант тоже не сработал: ' + e2.message); return existingCalId || ''; }
+    }
+    log('⚠️ Календарь недоступен (' + e.message + ').');
+    return existingCalId || '';
+  }
+}
+// ════════════════════════════════════════════════
+//  СОХРАНЕНИЕ
+// ════════════════════════════════════════════════
+async function saveEntry() {
+  // Защита прав: нельзя сохранять изменения чужой встречи.
+  if (editId) {
+    const existing = allEntries.find(x => x.id === editId);
+    if (existing && !canEditEntry(existing)) {
+      log('🔒 Попытка изменить чужую встречу #' + editId + ' заблокирована.');
+      alert('Эту встречу можно только просматривать — она назначена на другого менеджера.');
+      return;
+    }
+  }
+  const btn = document.getElementById('btn-save');
+  btn.disabled = true; btn.textContent = 'Сохранение...';
+  try {
+    const mgrId   = document.getElementById('m-mgr').value;
+    const dDate   = document.getElementById('m-date').value;   // YYYY-MM-DD
+    const dTime   = document.getElementById('m-time').value;   // HH:MM
+    const dtVal   = (dDate && dTime) ? (dDate + 'T' + dTime) : '';
+    const source  = document.getElementById('m-source').value;
+    const tmId    = document.getElementById('m-tm').value;
+    const client  = document.getElementById('m-client').value;
+    const skey    = document.getElementById('m-status').value;
+    const tmqualVal = document.getElementById('m-tmqual').value;
+    const segVal  = document.getElementById('m-segment').value;
+    // Без сегментации селлера встречу назначить нельзя.
+    if (!segVal) {
+      alert('Укажите сегментацию селлера — без сегмента встречу назначить нельзя.');
+      btn.disabled = false; btn.textContent = 'Сохранить';
+      return;
+    }
+    // Поле статуса — одиночное (enumeration), пишем один ID значения.
+    const statusId = STATUS_IDS[skey] || '';
+    const fields = {
+      TITLE          : client || (source === 'own' ? 'Своя встреча' : 'Встреча от ТМ'),
+      [F.manager]    : parseInt(mgrId) || null,   // менеджер из шахматки → в отдельное поле
+      [F.date]       : dtVal ? dtVal + ':00' : '',
+      // ПРАВКА №1: чтобы источник можно было сменить с «ТМ» на «Своя», поле ТМ
+      // очищаем ПУСТОЙ СТРОКОЙ (Битрикс игнорирует null и не сбрасывает поле).
+      [F.tm]         : source === 'tm' ? (parseInt(tmId) || '') : '',
+      [F.status]     : statusId,
+      [F.tmqual]     : tmqualVal ? [tmqualVal] : [],
+      [F.segment]    : segVal || null,
+    };
+    // ВАЖНО: ASSIGNED_BY_ID (ответственный лида) намеренно НЕ включаем — он остаётся прежним.
+    // ── Определяем ЦЕЛЕВУЮ СУЩНОСТЬ (куда писать: лид или сделка) ──
+    let saveToDeal = false, dealTargetId = null;
+    // Приоритет: если шахматка открыта ИЗ КАРТОЧКИ СДЕЛКИ — пишем в эту сделку.
+    if (currentDealId && !currentLeadId) {
+      saveToDeal = true; dealTargetId = currentDealId;
+      log('🎯 Цель сохранения: контекст СДЕЛКИ #' + dealTargetId);
+    } else if (editId) {
+      const ex = allEntries.find(x => x.id === String(editId));
+      if (ex && ex.entity === 'deal') { saveToDeal = true; dealTargetId = editId; }
+      log('🎯 Цель сохранения: editId=' + editId + ', entity=' + (ex ? ex.entity : '?') +
+          ' → ' + (saveToDeal ? 'СДЕЛКА #'+dealTargetId : 'ЛИД'));
+    } else if (activeEntity && activeEntity.type === 'deal') {
+      saveToDeal = true; dealTargetId = activeEntity.id;
+      log('🎯 Цель сохранения: activeEntity=сделка #' + dealTargetId);
+    } else {
+      log('🎯 Цель сохранения: ЛИД (currentLeadId=' + currentLeadId + ', editId=' + editId + ')');
+    }
+    if (saveToDeal && (!DF || !DF.date)) {
+      alert('Не определены поля встречи в сделках — сохранение в сделку невозможно. Обновите страницу.');
+      btn.disabled = false; btn.textContent = 'Сохранить';
+      return;
+    }
+    // ── Журнал статусов: дописываем текущий статус в историю встречи ──
+    try {
+      const targetId = editId || (saveToDeal ? dealTargetId : currentLeadId);
+      let prevJournal = '';
+      if (targetId) {
+        const ex = allEntries.find(x => x.id === String(targetId));
+        if (ex && ex.journal) prevJournal = ex.journal;
+        else if (saveToDeal) {
+          const cur = await apiOne('crm.deal.get', { id: parseInt(targetId), select: [DF.journal] });
+          prevJournal = (cur && cur[DF.journal]) || '';
+        } else {
+          const cur = await apiOne('crm.lead.get', { id: parseInt(targetId) });
+          prevJournal = (cur && cur[F.journal]) || '';
+        }
+      }
+      fields[F.journal] = appendJournal(prevJournal, skey);
+    } catch (e) {
+      log('⚠️ Журнал статусов: ' + e.message);
+    }
+    let savedLeadId = null;
+    if (saveToDeal) {
+      // Пишем в СДЕЛКУ: переводим поля из лидовых кодов в коды сделки (DF).
+      // Критично: без DF.date/DF.status запрос будет битым (ключ undefined → HTTP 400).
+      if (!DF.date || !DF.status) {
+        log('❌ Поля сделки не определены (date=' + DF.date + ', status=' + DF.status + '). Сохранение в сделку невозможно.');
+        alert('Не удалось определить поля встречи в сделке (дата/статус). Проверьте, что в сделках есть поля с теми же названиями, что в лидах. Сохранение отменено.');
+        btn.disabled = false; btn.textContent = 'Сохранить';
+        return;
+      }
+      const dfields = {};
+      dfields[DF.date]   = fields[F.date];
+      // Статус: лидовый ID значения → сделочный (списки разные)
+      dfields[DF.status] = enumL2D.status[String(fields[F.status])] || fields[F.status];
+      if (DF.manager) dfields[DF.manager] = fields[F.manager];
+      if (DF.tm)      dfields[DF.tm]      = fields[F.tm];
+      // Сегмент: лидовый ID значения → сделочный
+      if (DF.segment) dfields[DF.segment] = enumL2D.segment[String(fields[F.segment])] || fields[F.segment];
+      if (DF.tmqual)  dfields[DF.tmqual]  = fields[F.tmqual];
+      if (DF.journal) dfields[DF.journal] = fields[F.journal];
+      await apiOne('crm.deal.update', { id: parseInt(dealTargetId), fields: dfields });
+      savedLeadId = dealTargetId;
+      log('💾 Встреча сохранена В СДЕЛКУ #' + dealTargetId);
+    } else if (editId) {
+      await apiOne('crm.lead.update', { id: parseInt(editId), fields });
+      savedLeadId = editId;
+    } else if (currentLeadId) {
+      const updateFields = { ...fields };
+      delete updateFields.TITLE;
+      await apiOne('crm.lead.update', { id: parseInt(currentLeadId), fields: updateFields });
+      savedLeadId = currentLeadId;
+    } else {
+      const newId = await apiOne('crm.lead.add', { fields });
+      savedLeadId = newId;
+    }
+    // ── Событие в календарь выбранного менеджера ──
+    try {
+      const exEntry = allEntries.find(x => x.id === String(savedLeadId));
+      const existingCalId = exEntry ? exEntry.calId : '';
+      if (dtVal) await syncCalendar(savedLeadId, mgrId, dtVal + ':00',
+        (client || (source === 'own' ? 'Своя встреча' : 'Встреча от ТМ')), existingCalId, saveToDeal);
+    } catch (e) { log('⚠️ syncCalendar: ' + e.message); }
+    closeModal();
+    // Обновляем встречи текущего периода
+    try {
+      const dates = getDates();
+      const from  = dateKey(dates[0]);
+      const to    = dateKey(dates[dates.length - 1]);
+      allEntries  = await loadEntries(from, to, true);
+    } catch (e) {
+      log('⚠️ Не удалось обновить период после сохранения: ' + e.message);
+    }
+    // Гарантированно подтягиваем только что сохранённую встречу и добавляем в сетку.
+    // ВАЖНО: читаем из ТОЙ ЖЕ сущности, куда сохраняли (сделка или лид),
+    // иначе crm.lead.get с ID сделки даёт HTTP 400.
+    if (savedLeadId) {
+      try {
+        let mapped;
+        if (saveToDeal) {
+          const SELECT = ['ID','TITLE','STATUS_ID','SOURCE_ID','ASSIGNED_BY_ID','CREATED_BY_ID','LEAD_ID',
+                          DF.date, DF.status, DF.manager, DF.tm, DF.segment, DF.tmqual, DF.journal, DF.calId].filter(Boolean);
+          const deal = await apiOne('crm.deal.get', { id: parseInt(savedLeadId), select: SELECT });
+          mapped = deal ? mapDeal(deal) : null;
+          if (mapped) log('💾 Перечитана СДЕЛКА #' + savedLeadId + ' → date=' + mapped.date + ', mgr=' + mapped.mgr + ', status=' + mapped.status);
+        } else {
+          const lead = await apiOne('crm.lead.get', { id: parseInt(savedLeadId) });
+          mapped = lead ? mapLead(lead) : null;
+          if (mapped) log('💾 Перечитан ЛИД #' + savedLeadId + ' → date=' + mapped.date + ', mgr=' + mapped.mgr + ', status=' + mapped.status);
+        }
+        if (mapped) {
+          const curKey = dateKey(currentDate);
+          if (period === 'day' && mapped.date && mapped.date !== curKey) {
+            const [y, m, d] = mapped.date.split('-').map(Number);
+            currentDate = new Date(y, m - 1, d);
+            const dpick = document.getElementById('date-pick');
+            if (dpick) dpick.value = mapped.date;
+            log('📅 Переключаю шахматку на дату встречи: ' + mapped.date);
+          }
+          if (mapped.mgr && !managers.find(m => m.id === mapped.mgr)) {
+            try {
+              const u = await apiOne('user.get', { ID: parseInt(mapped.mgr) });
+              const uu = Array.isArray(u) ? u[0] : u;
+              const nm = uu ? ((uu.NAME || '') + ' ' + (uu.LAST_NAME || '')).trim() : ('Пользователь #' + mapped.mgr);
+              managers.push({ id: mapped.mgr, name: nm });
+            } catch (e) {
+              managers.push({ id: mapped.mgr, name: 'Пользователь #' + mapped.mgr });
+            }
+          }
+          allEntries = allEntries.filter(e => e.id !== String(savedLeadId));
+          allEntries.push(mapped);
+          renderGrid();
+          renderAnalytics();
+          log('✅ Встреча #' + savedLeadId + ' в сетке. Всего встреч: ' + allEntries.length);
+        }
+      } catch (e) {
+        log('⚠️ Не удалось подтянуть свежую встречу #' + savedLeadId + ': ' + e.message);
+      }
+    }
+  } catch (e) {
+    alert('Ошибка сохранения: ' + e.message);
+    log('❌ save: ' + e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = 'Сохранить';
+  }
+}
+async function deleteEntry() {
+  const existing = allEntries.find(x => x.id === editId);
+  if (existing && !canEditEntry(existing)) {
+    alert('Эту встречу можно только просматривать — она назначена на другого менеджера.');
+    return;
+  }
+  if (!confirm('Удалить встречу? Сам лид/сделка останется, очистятся только данные встречи.')) return;
+  try {
+    const isDeal = existing && existing.entity === 'deal';
+    // Очищаем ПОЛЯ ВСТРЕЧИ (дату, статус, менеджера, ТМ, журнал), а лид/сделку НЕ удаляем.
+    if (isDeal) {
+      if (!DF || !DF.date) { alert('Не определены поля встречи в сделке — удаление невозможно.'); return; }
+      const clear = {};
+      clear[DF.date]   = '';
+      if (DF.status)  clear[DF.status]  = '';
+      if (DF.manager) clear[DF.manager] = '';
+      if (DF.tm)      clear[DF.tm]      = '';
+      if (DF.journal) clear[DF.journal] = '';
+      await apiOne('crm.deal.update', { id: parseInt(editId), fields: clear });
+      log('🗑️ Встреча очищена в СДЕЛКЕ #' + editId + ' (сделка сохранена)');
+    } else {
+      const clear = {};
+      clear[F.date]   = '';
+      clear[F.status] = '';
+      clear[F.manager]= '';
+      clear[F.tm]     = '';
+      clear[F.journal]= '';
+      await apiOne('crm.lead.update', { id: parseInt(editId), fields: clear });
+      log('🗑️ Встреча очищена в ЛИДЕ #' + editId + ' (лид сохранён)');
+    }
+    // Убираем событие из календаря, если было
+    try {
+      if (existing && existing.calId) {
+        await apiOne('calendar.event.delete', { id: parseInt(existing.calId) });
+        log('🗑️ Событие календаря #' + existing.calId + ' удалено');
+      }
+    } catch (e) { log('⚠️ Удаление события календаря: ' + e.message); }
+    // Убираем из сетки локально
+    allEntries = allEntries.filter(e => e.id !== editId);
+    closeModal();
+    renderGrid(); renderAnalytics();
+  } catch (e) { alert('Ошибка: ' + e.message); }
+}
+// ════════════════════════════════════════════════
+//  РЕНДЕР СЕТКИ
+// ════════════════════════════════════════════════
+function dateKey(d)    { const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), day=String(d.getDate()).padStart(2,'0'); return y+'-'+m+'-'+day; }
+function addDays(d, n) { const r = new Date(d); r.setDate(r.getDate() + n); return r; }
+function fmtDay(d)     { return ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'][d.getDay()]; }
+function fmtDate(d)    { return d.toLocaleDateString('ru-RU', {day:'2-digit',month:'2-digit'}); }
+function getDates() {
+  if (period === 'day') return [new Date(currentDate)];
+  if (period === 'week') {
+    const s = new Date(currentDate), dow = s.getDay();
+    s.setDate(s.getDate() + (dow === 0 ? -6 : 1 - dow));
+    return Array.from({length:5}, (_,i) => addDays(s, i));
+  }
+  if (period === 'month') {
+    const y = currentDate.getFullYear(), m = currentDate.getMonth();
+    const days = new Date(y, m+1, 0).getDate();
+    return Array.from({length:days}, (_,i) => new Date(y, m, i+1));
+  }
+  if (period === 'quarter') {
+    const y = currentDate.getFullYear();
+    const q = Math.floor(currentDate.getMonth() / 3);
+    const start = new Date(y, q*3, 1), end = new Date(y, q*3+3, 0);
+    const days = [];
+    for (let d = new Date(start); d <= end; d.setDate(d.getDate()+1)) days.push(new Date(d));
+    return days;
+  }
+  if (period === 'range' && dateFrom && dateTo) {
+    const days = [];
+    for (let d = new Date(dateFrom); d <= new Date(dateTo); d.setDate(d.getDate()+1)) days.push(new Date(d));
+    return days;
+  }
+  return [new Date(currentDate)];
+}
+function uname(id, list) {
+  const u = list.find(m => m.id === String(id));
+  return u ? u.name : (id ? 'ID ' + id : '—');
+}
+// Список менеджеров с учётом фильтра "мгр-фильтр" + фильтра по сегменту (тулбар).
+function getFilteredManagers() {
+  const sel    = document.getElementById('mgr-filter');
+  const mgrVal = sel ? sel.value : '';
+  let baseList;
+  if (activeSegmentId) {
+    const segList = managersForSegmentValue(activeSegmentId);
+    if (segList && segList.length) {
+      baseList = segList;
+      const known = new Set(managers.map(m => m.id));
+      segList.forEach(m => { if (!known.has(m.id)) managers.push(m); });
+    } else {
+      baseList = managers;
+      log('⚠️ Для выбранного сегмента (id=' + activeSegmentId + ') нет сотрудников — показываю всех.');
+    }
+  } else {
+    baseList = managers;
+  }
+  if (mgrVal) return baseList.filter(m => m.id === mgrVal);
+  return baseList;
+}
+function fitBX24Window() {
+  try {
+    if (typeof BX24 === 'undefined') return;
+    const h = Math.max(
+      document.body.scrollHeight,
+      document.documentElement.scrollHeight,
+      document.body.offsetHeight,
+      document.documentElement.offsetHeight
+    ) + 20;
+    if (typeof BX24.resizeWindow === 'function') BX24.resizeWindow(document.body.scrollWidth, h);
+    else if (typeof BX24.fitWindow === 'function') BX24.fitWindow();
+  } catch (e) { /* silent — БX24 ещё не готов */ }
+}
+function renderGrid() {
+  const dates = getDates();
+  document.getElementById('grid-loader').style.display = 'none';
+  const tbl  = document.getElementById('grid');
+  const wrap = document.querySelector('.grid-wrap');
+  if (dates.length > 7) {
+    wrap.style.display = 'none';
+    return;
+  }
+  wrap.style.display = '';
+  tbl.style.display = '';
+  // Менеджеры с учётом фильтра по менеджеру и по сегменту
+  const mgrList = getFilteredManagers().slice();
+  // Показываем ВСЕ встречи: если фильтры не заданы — добавляем строки для менеджеров,
+  // у которых есть встречи в периоде, но их нет в базовом списке отдела ОП.
+  const noFilter = !(document.getElementById('mgr-filter') && document.getElementById('mgr-filter').value) && !activeSegmentId;
+  if (noFilter) {
+    const dsKeys = new Set(period === 'day' ? [dateKey(dates[0])] : dates.map(dateKey));
+    const known  = new Set(mgrList.map(m => m.id));
+    allEntries.forEach(e => {
+      if (e.mgr && dsKeys.has(e.date) && !known.has(e.mgr)) {
+        known.add(e.mgr);
+        const nm = (managers.find(m => m.id === e.mgr) || {}).name || userNameById[e.mgr] || ('ID ' + e.mgr);
+        mgrList.push({ id: e.mgr, name: nm });
+      }
+    });
+  }
+  // Тест-менеджеры показываем всегда (независимо от фильтров).
+  EXTRA_MANAGERS.forEach(x => { if (!mgrList.find(m => m.id === x.id)) mgrList.push(x); });
+  let html = '<thead><tr><th class="mgr-h">Менеджер ОП</th>';
+  if (period === 'day') {
+    SLOTS.forEach(s => html += `<th>${s}</th>`);
+  } else {
+    dates.forEach(d => SLOTS.forEach(s =>
+      html += `<th style="min-width:68px">${fmtDay(d)} ${fmtDate(d)}<br><span style="font-weight:400;font-size:10px">${s}</span></th>`
+    ));
+  }
+  html += '</tr></thead><tbody>';
+  mgrList.forEach(mgr => {
+    html += `<tr><td class="mgr-cell">${premiumAvatar(mgr)}</td>`;
+    const dsArr = period === 'day' ? [dateKey(dates[0])] : dates.map(dateKey);
+    dsArr.forEach(ds => {
+      SLOTS.forEach(sl => {
+        const e = allEntries.find(x =>
+          x.mgr === mgr.id && x.date === ds && x.slot === sl
+        );
+        if (!e) {
+          html += `<td class="slot empty" onclick="openModal(null,'${mgr.id}','${sl}','${ds}')"></td>`;
+        } else {
+          // ПРАВКА №3: цвет ячейки в шахматке следует за СТАТУСОМ встречи.
+          // Синий цвет "Своя" (s-own) показываем только для статуса "Назначена";
+          // при смене статуса (Проведена/Отмена/Перенесена/…) цвет меняется по статусу.
+          const css  = e.autoCancel ? 's-cancel'
+                     : (e.status === 'assigned' && e.source === 'own') ? 's-own'
+                     : (CSS[e.status] || 's-assigned');
+          const tmName = e.source === 'tm' ? uname(e.tm, tms) : '';
+          const auto = e.autoCancel ? ' ⚠ авто-отмена (не подтверждена, время прошло)' : '';
+          const lbl  = (e.time ? e.time + ' ' : '') + (e.client || tmName || e.status);
+          const tip  = [e.time, e.client, tmName ? 'ТМ: '+tmName : ''].filter(Boolean).join(' | ') + auto;
+          const isCurrent = e.id === currentLeadId;
+          html += `<td class="slot${isCurrent?' current-lead-slot':''}" onclick="openModal('${e.id}','${mgr.id}','${sl}','${ds}')" oncontextmenu="event.preventDefault(); openLeadCard('${e.id}'); return false;" title="ПКМ: открыть карточку лида"><span class="cell ${css}" title="${escapeHtml(tip)}">${escapeHtml(lbl)}</span></td>`;
+        }
+      });
+    });
+    html += '</tr>';
+  });
+  tbl.innerHTML = html + '</tbody>';
+}
+// ════════════════════════════════════════════════
+//  АНАЛИТИКА (транспонированный отчёт)
+// ════════════════════════════════════════════════
+let reportBreakdown = 'mgr'; // 'mgr' | 'segment' | 'source'
+function setBreakdown(bd, el) {
+  reportBreakdown = bd;
+  document.querySelectorAll('.bd-btn').forEach(b => b.classList.remove('active'));
+  if (el) el.classList.add('active');
+  renderAnalytics();
+}
+// Возвращает [{key, name, filter(entry)}] — группы в зависимости от разреза.
+function getReportGroups() {
+  if (reportBreakdown === 'segment') {
+    const groups = segmentFieldItems.map(it => ({
+      key: it.id, name: it.label,
+      filter: e => String(e.segment) === String(it.id),
+    }));
+    groups.push({ key:'__none__', name:'Без сегмента', filter: e => !e.segment });
+    return groups;
+  }
+  if (reportBreakdown === 'source') {
+    // Разрез по РЕАЛЬНОМУ источнику лида (SOURCE_ID из Битрикса).
+    // Показываем только источники, которые реально встречаются в данных.
+    const groups = leadSources.map(s => ({
+      key: s.id, name: s.name,
+      filter: e => String(e.sourceId) === String(s.id),
+    }));
+    groups.push({ key:'__nosrc__', name:'Без источника', filter: e => !e.sourceId });
+    return groups;
+  }
+  if (reportBreakdown === 'tm') {
+    const groups = tms.map(t => ({
+      key: t.id, name: t.name,
+      filter: e => e.source === 'tm' && String(e.tm) === String(t.id),
+    }));
+    groups.push({ key:'__own__', name:'Свои (без ТМ)', filter: e => e.source === 'own' });
+    return groups;
+  }
+  return getFilteredManagers().map(mgr => ({
+    key: mgr.id, name: mgr.name,
+    filter: e => e.mgr === mgr.id,
+  }));
+}
+// Строки отчёта (в порядке отображения). kind: total | done | chain.
+const REPORT_ROWS = [
+  { key:'total',         label:'Всего назначено',                       kind:'total', title:'Все назначенные встречи за период' },
+  { key:'confirmedAny',  label:'Подтверждено',                          kind:'chain', title:'Встречи, дошедшие до статуса Подтверждена (на любом этапе)' },
+  { key:'mv_done',       label:'Перенесено → Проведено',                kind:'chain', title:'Был перенос, без отдачи в ТМ, финал — проведено' },
+  { key:'mv_gtm',        label:'Перенесено → Отдано в ТМ',              kind:'chain', title:'Был перенос, затем отдано в ТМ (в работе)' },
+  { key:'mv_cancel',     label:'Перенесено → Отмена',                   kind:'chain', title:'Был перенос, без отдачи в ТМ, финал — отмена' },
+  { key:'mv_gtm_cancel', label:'Перенесено → Отдано в ТМ → Отмена',    kind:'chain', title:'Перенос → отдано в ТМ → отмена' },
+  { key:'mv_gtm_done',   label:'Перенесено → Отдано в ТМ → Проведено', kind:'chain', title:'Перенос → отдано в ТМ → проведено' },
+  { key:'done',          label:'Проведено',                             kind:'done',  title:'Всего доведено до "Проведено" (любым путём)' },
+];
+const DAY_MS   = 86400000;
+const HANG_DAYS = 7;   // порог "висит дольше N дней" для незакрытых встреч
+// Разбираем журнал в массив {key, ts:Date|null} в хронологическом порядке.
+function parseJournalTs(raw) {
+  let lines = [];
+  if (Array.isArray(raw)) lines = raw.map(String);
+  else if (raw) lines = String(raw).split(/\r?\n/);
+  return lines
+    .map(s => s.trim())
+    .filter(Boolean)
+    .map(s => {
+      const parts = s.split(/\s+/);
+      const key   = parts[parts.length - 1];
+      const tsStr = parts[0];
+      const ts    = /^\d{4}-\d{2}-\d{2}/.test(tsStr) ? new Date(tsStr) : null;
+      return { key, ts: (ts && !isNaN(ts)) ? ts : null };
+    })
+    .filter(x => JOURNAL_KEYS.includes(x.key));
+}
+// Время начала встречи из полей entry (фолбэк, если журнал пуст).
+function entryStartMs(e) {
+  if (!e.date) return null;
+  const [h, mn] = String(e.slot || '9:00').split(':');
+  const t = new Date(e.date + 'T' + String(h).padStart(2, '0') + ':' + (mn || '00'));
+  return isNaN(t) ? null : t.getTime();
+}
+// Пустой шаблон счётчиков (используется и как аккумулятор итога).
+function emptyCounters() {
+  return { total:0, mv_done:0, mv_gtm:0, mv_cancel:0, mv_gtm_cancel:0, mv_gtm_done:0,
+           done:0, cancelAll:0, confirmedAny:0, movedAny:0, noShow:0, movesTotal:0, gtmAll:0,
+           conf_cancel:0, conf_moved:0,
+           durDoneSum:0, durDoneN:0, firstMoveSum:0, firstMoveN:0, hang:0 };
+}
+// Считаем все показатели по одной группе встреч.
+function countGroup(es) {
+  const c   = emptyCounters();
+  const now = Date.now();
+  es.forEach(e => {
+    const full = parseJournalTs(e.journal);
+    let seq = full.map(x => x.key);
+    if (!seq.length && e.status) seq = [e.status]; // фолбэк на текущий статус
+    c.total++;
+    let final      = seq[seq.length - 1] || '';
+    if (final === 'assigned' && e.autoCancel) final = 'cancel';  // авто-отмена просроченных
+    const hasMoved = seq.includes('moved');
+    const hasGtm   = seq.includes('given_tm');
+    if (seq.includes('confirmed') || final === 'confirmed') c.confirmedAny++;
+    // Подтверждена → Отмена / Перенесена: был confirmed, и ПОСЛЕ него в цепочке cancel/moved
+    const confIdx = seq.indexOf('confirmed');
+    if (confIdx !== -1) {
+      const after = seq.slice(confIdx + 1);
+      if (after.includes('cancel')) c.conf_cancel++;
+      if (after.includes('moved'))  c.conf_moved++;
+    }
+    if (final === 'done')   c.done++;
+    if (final === 'cancel') c.cancelAll++;
+    if (hasMoved) c.movedAny++;
+    if (hasGtm)   c.gtmAll++;
+    c.movesTotal += seq.filter(k => k === 'moved').length;
+    if (hasMoved) {
+      if (hasGtm) {
+        if      (final === 'cancel') c.mv_gtm_cancel++;
+        else if (final === 'done')   c.mv_gtm_done++;
+        else                          c.mv_gtm++;
+      } else {
+        if      (final === 'done')   c.mv_done++;
+        else if (final === 'cancel') c.mv_cancel++;
+      }
+    }
+    // ── Время (по таймстемпам журнала) ──
+    const firstTs = (full[0] && full[0].ts) ? full[0].ts.getTime() : entryStartMs(e);
+    if (final === 'done') {
+      const dEntry = [...full].reverse().find(x => x.key === 'done');
+      if (dEntry && dEntry.ts && firstTs != null) {
+        const d = (dEntry.ts.getTime() - firstTs) / DAY_MS;
+        if (d >= 0) { c.durDoneSum += d; c.durDoneN++; }
+      }
+    }
+    if (hasMoved) {
+      const mEntry = full.find(x => x.key === 'moved');
+      if (mEntry && mEntry.ts && firstTs != null) {
+        const d = (mEntry.ts.getTime() - firstTs) / DAY_MS;
+        if (d >= 0) { c.firstMoveSum += d; c.firstMoveN++; }
+      }
+    }
+    // ── Неявка (прокси): встреча в прошлом, не закрыта, статус назначена/подтверждена ──
+    const terminal = (final === 'done' || final === 'cancel');
+    if (!terminal) {
+      const mtgMs = e.date ? new Date(e.date + 'T23:59').getTime() : null;
+      if (mtgMs != null && mtgMs < now && (final === 'assigned' || final === 'confirmed' || final === '')) {
+        c.noShow++;
+      }
+      // "Висит дольше N дней" — незакрытая встреча, созданная давно
+      if (firstTs != null && (now - firstTs) / DAY_MS > HANG_DAYS) c.hang++;
+    }
+  });
+  return c;
+}
+// Суммируем массив счётчиков в один.
+function sumCounters(list) {
+  const T = emptyCounters();
+  list.forEach(c => Object.keys(T).forEach(k => T[k] += (c[k] || 0)));
+  return T;
+}
+function renderAnalytics() {
+  const wrap = document.getElementById('analytics-table');
+  if (!wrap) return;
+  const ds      = getDates().map(dateKey);
+  const entries = allEntries.filter(e => ds.includes(e.date));   // все встречи за период
+  const groups  = getReportGroups();
+  // Данные по группам (колонки). Показываем ВСЕ группы — все сегменты/источники/ТМ,
+  // даже пустые (с нулями), чтобы был виден полный список.
+  let cols = groups.map(g => ({ name: g.name, c: countGroup(entries.filter(g.filter)) }));
+  // Итог по всем группам
+  const T = sumCounters(cols.map(col => col.c));
+  // Предыдущий период (для стрелок динамики)
+  const prevDs  = getPrevDates().map(dateKey);
+  const prevAll = prevEntries.filter(e => prevDs.includes(e.date));   // все встречи прошлого периода
+  const P = countGroup(prevAll);
+  const pct  = (n, d) => d ? Math.round(n / d * 100) + '%' : '—';
+  const days = (sum, n) => n ? (sum / n).toFixed(1).replace('.', ',') + ' дн' : '—';
+  const delta = (cur, prev) => {
+    if (!prev && !cur) return '';
+    const d = cur - prev;
+    if (d === 0) return `<span class="dlt dlt-flat">→ 0</span>`;
+    return `<span class="dlt ${d>0?'dlt-up':'dlt-down'}">${d>0?'▲':'▼'} ${Math.abs(d)}</span>`;
+  };
+  const deltaPP = (cur, prev) => { // разница в процентных пунктах
+    const d = Math.round(cur*100) - Math.round(prev*100);
+    if (d === 0) return `<span class="dlt dlt-flat">→ 0 п.п.</span>`;
+    return `<span class="dlt ${d>0?'dlt-up':'dlt-down'}">${d>0?'▲':'▼'} ${Math.abs(d)} п.п.</span>`;
+  };
+  const recovered    = T.gtmAll ? T.mv_gtm_done : 0;
+  const doneRate     = T.total ? T.done / T.total : 0;
+  const prevDoneRate = P.total ? P.done / P.total : 0;
+  // ── Воронка + качество источника ──
+  const summary = `
+    <div class="funnel">
+      <div class="fn-card"><div class="fn-num">${T.total}</div><div class="fn-lbl">Всего назначено ${delta(T.total, P.total)}</div></div>
+      <div class="fn-arrow">→</div>
+      <div class="fn-card"><div class="fn-num">${T.confirmedAny} <span class="fn-pct">${pct(T.confirmedAny,T.total)}</span></div><div class="fn-lbl">Подтверждено</div></div>
+      <div class="fn-arrow">→</div>
+      <div class="fn-card ok"><div class="fn-num">${T.done} <span class="fn-pct">${pct(T.done,T.total)}</span></div><div class="fn-lbl">Проведено ${deltaPP(doneRate, prevDoneRate)}</div></div>
+      <div class="fn-card warn"><div class="fn-num">${T.gtmAll} <span class="fn-pct">${pct(T.gtmAll,T.total)}</span></div><div class="fn-lbl">Отдано в ТМ (всего)</div></div>
+      <div class="fn-card ok"><div class="fn-num">${recovered} <span class="fn-pct">${pct(recovered,T.gtmAll)}</span></div><div class="fn-lbl">Спасено из ТМ</div></div>
+      <div class="fn-card bad"><div class="fn-num">${T.cancelAll} <span class="fn-pct">${pct(T.cancelAll,T.total)}</span></div><div class="fn-lbl">Потеряно: отмена</div></div>
+    </div>
+    <div class="srcq">
+      <span class="srcq-lbl">Качество источника:</span>
+      ${srcQualityCard('От ТМ', entries.filter(e=>e.source==='tm'))}
+      ${srcQualityCard('Свои', entries.filter(e=>e.source==='own'))}
+    </div>`;
+  const sumEl = document.getElementById('funnel-summary');
+  if (sumEl) sumEl.innerHTML = T.total ? summary : '';
+  // ── Транспонированная таблица ──
+  if (!cols.length) {
+    wrap.innerHTML = '<div style="text-align:center;color:#aaa;padding:16px">Нет данных за период</div>';
+    setTimeout(fitBX24Window, 50);
+    return;
+  }
+  const colLabel = reportBreakdown === 'segment' ? 'Сегмент'
+                 : reportBreakdown === 'source'  ? 'Источник лида'
+                 : reportBreakdown === 'tm'      ? 'Телемаркетолог' : 'Менеджер ОП';
+  const avgDone  = doneRate;
+  const ncols    = cols.length + 2; // подпись + группы + Итого
+  // Загрузка слотов: рабочие дни периода × слоты 9–18
+  const workdays = getDates().filter(d => { const g = d.getDay(); return g >= 1 && g <= 5; }).length;
+  const availPer = Math.max(workdays, 1) * SLOTS.length;
+  // ══ ТАБЛИЦА: строки = группы, столбцы = показатели (по секциям) ══
+  // Каждый столбец: {sec, label, title, fmt(counter)->текст, cls?(counter)->класс}
+  const rate = c => c.total ? c.done / c.total : 0;
+  const rateCls = c => c.total < 5 ? '' : (rate(c) >= avgDone*1.15 ? 'cr-good' : (rate(c) < avgDone*0.7 ? 'cr-low' : ''));
+  const COLS = [
+    // ── Исходы встреч, шт ──
+    { sec:'Исходы встреч, шт', label:'Всего назначено',              title:'Все назначенные встречи за период', fmt:c=>c.total||0 },
+    { sec:'Исходы встреч, шт', label:'Подтверждено',                 title:'Дошли до статуса Подтверждена', fmt:c=>c.confirmedAny||'' },
+    { sec:'Исходы встреч, шт', label:'Подтв. → Отмена',             title:'Была Подтверждена, затем Отмена', fmt:c=>c.conf_cancel||'' },
+    { sec:'Исходы встреч, шт', label:'Подтв. → Перенос',            title:'Была Подтверждена, затем Перенесена', fmt:c=>c.conf_moved||'' },
+    { sec:'Исходы встреч, шт', label:'Перенос → Проведено',          title:'Был перенос, без ТМ, финал проведено', fmt:c=>c.mv_done||'' },
+    { sec:'Исходы встреч, шт', label:'Перенос → Отдано в ТМ',        title:'Перенос, затем отдано в ТМ (в работе)', fmt:c=>c.mv_gtm||'' },
+    { sec:'Исходы встреч, шт', label:'Перенос → Отмена',             title:'Перенос, без ТМ, финал отмена', fmt:c=>c.mv_cancel||'' },
+    { sec:'Исходы встреч, шт', label:'Перенос → ТМ → Отмена',        title:'Перенос → отдано в ТМ → отмена', fmt:c=>c.mv_gtm_cancel||'' },
+    { sec:'Исходы встреч, шт', label:'Перенос → ТМ → Проведено',     title:'Перенос → отдано в ТМ → проведено', fmt:c=>c.mv_gtm_done||'' },
+    { sec:'Исходы встреч, шт', label:'Проведено',                    title:'Всего доведено до Проведено', fmt:c=>`${c.done||0}${c.total?` <small>${pct(c.done,c.total)}</small>`:''}`, cls:rateCls, cellCls:'r-done' },
+    // ── Коэффициенты ──
+    { sec:'Коэффициенты', label:'Доводимость %',            title:'Проведено / Всего назначено', fmt:c=>pct(c.done,c.total), cls:rateCls },
+    { sec:'Коэффициенты', label:'Подтверждено %',           title:'Доля дошедших до Подтверждена', fmt:c=>pct(c.confirmedAny,c.total) },
+    { sec:'Коэффициенты', label:'Переносы %',               title:'Доля встреч хотя бы с одним переносом', fmt:c=>pct(c.movedAny,c.total) },
+    { sec:'Коэффициенты', label:'Отмены %',                 title:'Доля встреч с финальной Отменой', fmt:c=>pct(c.cancelAll,c.total) },
+    { sec:'Коэффициенты', label:'Неявка / зависло %',       title:'Встреча в прошлом, не закрыта', fmt:c=>pct(c.noShow,c.total) },
+    { sec:'Коэффициенты', label:'Ср. переносов',            title:'Сумма переносов / число встреч', fmt:c=>c.total?(c.movesTotal/c.total).toFixed(2).replace('.',','):'—' },
+    // ── Время ──
+    { sec:'Время (дн)', label:'Назначение → проведение',    title:'Средний срок до Проведено', fmt:c=>days(c.durDoneSum,c.durDoneN) },
+    { sec:'Время (дн)', label:'До 1-го переноса',           title:'Средний срок до первого переноса', fmt:c=>days(c.firstMoveSum,c.firstMoveN) },
+    { sec:'Время (дн)', label:'Висит &gt; '+HANG_DAYS+' дн', title:'Незакрытые встречи старше '+HANG_DAYS+' дней', fmt:c=>c.hang||'', cls:c=>c.hang?'cr-low':'' },
+  ];
+  // Загрузка — только в разрезе по менеджерам
+  if (reportBreakdown === 'mgr') {
+    COLS.push({ sec:'Загрузка', label:'Занято слотов %', title:'Встречи / доступные слоты за период',
+      fmt:c=>Math.round(c.total/availPer*100)+'%', cls:c=>{const u=c.total/availPer;return u>1?'cr-low':(u<0.3?'cr-mid':'');} });
+  }
+  // Верхняя строка заголовков — секции (объединённые ячейки)
+  const secSpans = [];
+  COLS.forEach(col => {
+    const last = secSpans[secSpans.length-1];
+    if (last && last.sec === col.sec) last.span++;
+    else secSpans.push({ sec: col.sec, span: 1 });
+  });
+  let html = '<table class="an-table rep-t rep-wide"><thead>';
+  html += `<tr><th class="grp-h" rowspan="2">${colLabel}</th>`;
+  secSpans.forEach(s => html += `<th class="sec-h" colspan="${s.span}">${s.sec}</th>`);
+  html += '</tr><tr>';
+  COLS.forEach(col => html += `<th class="right col-h" title="${col.title||''}">${col.label}</th>`);
+  html += '</tr></thead><tbody>';
+  // Строки групп
+  cols.forEach(col => {
+    html += `<tr><td class="grp-c">${escapeHtml(col.name)}</td>`;
+    COLS.forEach(mc => {
+      const extra = (mc.cls ? mc.cls(col.c) : '') + (mc.cellCls ? ' '+mc.cellCls : '');
+      html += `<td class="right ${extra}">${mc.fmt(col.c)}</td>`;
+    });
+    html += '</tr>';
+  });
+  // Итоговая строка
+  html += `<tr class="r-total"><td class="grp-c">Итого</td>`;
+  COLS.forEach(mc => {
+    const extra = mc.cellCls ? mc.cellCls : '';
+    html += `<td class="right ${extra}">${mc.fmt(T)}</td>`;
+  });
+  html += '</tr>';
+  html += '</tbody></table>';
+  wrap.innerHTML = html;
+  setTimeout(fitBX24Window, 50);
+}
+// Мини-карточка "качество источника" (блок под воронкой).
+function srcQualityCard(label, es) {
+  const c = countGroup(es);
+  const rate = c.total ? Math.round(c.done / c.total * 100) : 0;
+  return `<span class="srcq-card"><b>${label}</b>: ${c.total} встреч · ${c.done} провед. · <b>${c.total?rate+'%':'—'}</b> дов.</span>`;
+}
+// Даты предыдущего периода (для сравнения динамики).
+function getPrevDates() {
+  if (period === 'day') return [addDays(currentDate, -1)];
+  if (period === 'week') {
+    const s = new Date(currentDate), dow = s.getDay();
+    s.setDate(s.getDate() + (dow === 0 ? -6 : 1 - dow) - 7);
+    return Array.from({length:5}, (_,i) => addDays(s, i));
+  }
+  if (period === 'month') {
+    const y = currentDate.getFullYear(), m = currentDate.getMonth();
+    const days = new Date(y, m, 0).getDate();
+    return Array.from({length:days}, (_,i) => new Date(y, m-1, i+1));
+  }
+  if (period === 'quarter') {
+    const y = currentDate.getFullYear();
+    const q = Math.floor(currentDate.getMonth() / 3);
+    const start = new Date(y, (q-1)*3, 1), end = new Date(y, q*3, 0);
+    const arr = [];
+    for (let d = new Date(start); d <= end; d.setDate(d.getDate()+1)) arr.push(new Date(d));
+    return arr;
+  }
+  if (period === 'range' && dateFrom && dateTo) {
+    const len = Math.round((dateTo - dateFrom) / DAY_MS) + 1;
+    const e = addDays(dateFrom, -1);
+    const arr = [];
+    for (let i = len - 1; i >= 0; i--) arr.push(addDays(e, -i));
+    return arr;
+  }
+  return [addDays(currentDate, -1)];
+}
+// ════════════════════════════════════════════════
+//  ДЕКОМПОЗИЦИЯ ОП + ПЛАНЫ
+// ════════════════════════════════════════════════
+let decompSub      = 'report';   // 'report' | 'plans'
+let decompEntries  = [];         // встречи за весь месяц
+let decompMonthKey = '';         // какой месяц загружен в decompEntries
+let planMonth      = null;       // ОБЩИЙ план месяца { cr, workdays, _id }
+let dealsArrivedCache = {};      // { 'YYYY-MM': кол-во сделок, созданных в месяце }
+let planStorageMode = '';        // '' | 'b24' | 'local'
+function monthKeyOf(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0'); }
+function monthRange(d){ const y=d.getFullYear(), m=d.getMonth(); return [new Date(y,m,1), new Date(y,m+1,0)]; }
+function monthWorkdays(d){ const [s,e]=monthRange(d); const arr=[]; for(let x=new Date(s); x<=e; x.setDate(x.getDate()+1)){ const g=x.getDay(); if(g>=1&&g<=5) arr.push(new Date(x)); } return arr; }
+function workdaysInMonth(d){ return monthWorkdays(d).length; }
+// "Сделок пришло" за месяц = число сделок (crm.deal), созданных в месяце.
+// Это плановое кол-во назначенных встреч (общий план на весь ОП).
+async function getDealsArrived(mk){
+  if(dealsArrivedCache[mk] !== undefined) return dealsArrivedCache[mk];
+  const [s,e] = monthRange(currentDate);
+  try{
+    const d0 = await apiPage('crm.deal.list', {
+      filter: { '>=DATE_CREATE': dateKey(s)+'T00:00:00', '<=DATE_CREATE': dateKey(e)+'T23:59:59' },
+      select: ['ID'],
+    });
+    const total = (d0 && d0.total != null) ? d0.total : (Array.isArray(d0.result) ? d0.result.length : 0);
+    dealsArrivedCache[mk] = total;
+    log('📥 Сделок пришло за ' + mk + ': ' + total);
+    return total;
+  }catch(err){ log('⚠️ crm.deal.list (сделок пришло): ' + err.message); dealsArrivedCache[mk] = 0; return 0; }
+}
+// ── Хранилище планов: B24 entity API + фолбэк в localStorage ──
+const PLAN_ENTITY = 'sh_plans_v1';
+async function ensurePlanEntity(){
+  try{
+    const list = await apiOne('entity.get', {});
+    const has = Array.isArray(list) && list.some(x => String(x.ENTITY) === PLAN_ENTITY);
+    if(!has){
+      await apiOne('entity.add', { ENTITY: PLAN_ENTITY, NAME: 'Планы шахматки', ACCESS: { AU: 'W' } });
+      log('🗄️ Создано хранилище планов (entity ' + PLAN_ENTITY + ')');
+    }
+    planStorageMode = 'b24';
+  }catch(e){
+    planStorageMode = 'local';
+    log('⚠️ entity API недоступен (' + e.message + ') — планы храню в localStorage (не шарятся между людьми). Добавьте право "entity" вебхуку, чтобы планы стали общими.');
+  }
+}
+async function loadPlanForMonth(mk){
+  planMonth = null;
+  if(planStorageMode === 'b24'){
+    try{
+      const items = await apiOne('entity.item.get', { ENTITY: PLAN_ENTITY });
+      (Array.isArray(items) ? items : []).forEach(it => {
+        if(String(it.NAME) === 'PLAN|' + mk){
+          try{ const d = JSON.parse(it.DETAIL_TEXT || '{}'); d._id = it.ID; planMonth = d; }catch(e){}
+        }
+      });
+    }catch(e){ planStorageMode = 'local'; log('⚠️ entity.item.get: ' + e.message + ' — localStorage.'); }
+  }
+  if(!planMonth){
+    const raw = localStorage.getItem('sh_planmonth_' + mk);
+    if(raw){ try{ planMonth = JSON.parse(raw); }catch(e){} }
+  }
+  if(!planMonth) planMonth = { cr: 75, workdays: workdaysInMonth(currentDate) };
+}
+async function savePlanMonth(mk, data){
+  if(planStorageMode === 'b24'){
+    try{
+      if(data._id){ await apiOne('entity.item.update', { ENTITY: PLAN_ENTITY, ID: data._id, DETAIL_TEXT: JSON.stringify(data) }); }
+      else { const id = await apiOne('entity.item.add', { ENTITY: PLAN_ENTITY, NAME: 'PLAN|' + mk, DETAIL_TEXT: JSON.stringify(data) }); data._id = id; }
+      planMonth = data;
+      return 'b24';
+    }catch(e){ log('⚠️ Сохранение плана в B24: ' + e.message + ' — localStorage.'); }
+  }
+  localStorage.setItem('sh_planmonth_' + mk, JSON.stringify(data));
+  planMonth = data;
+  return 'local';
+}
+async function initDecompView(){
+  if(!planStorageMode) await ensurePlanEntity();
+  await loadPlanForMonth(monthKeyOf(currentDate));
+  if(decompSub === 'plans') renderPlans(); else renderDecomp();
+}
+function setDecompSub(sub, el){
+  decompSub = sub;
+  document.getElementById('ds-report').classList.toggle('active', sub === 'report');
+  document.getElementById('ds-plans').classList.toggle('active',  sub === 'plans');
+  document.getElementById('decomp-report').style.display = sub === 'report' ? '' : 'none';
+  document.getElementById('decomp-plans').style.display  = sub === 'plans'  ? '' : 'none';
+  if(sub === 'plans') renderPlans(); else renderDecomp();
+  setTimeout(fitBX24Window, 60);
+}
+function renderPlans(){
+  const p = planMonth || { cr: 75, workdays: workdaysInMonth(currentDate) };
+  document.getElementById('plan-cr').value = (p.cr != null ? p.cr : 75);
+  document.getElementById('plan-workdays').value = p.workdays || workdaysInMonth(currentDate);
+  renderPlanPreviewTable();
+  const st = document.getElementById('plan-status');
+  if(st) st.textContent = 'Хранилище: ' + (planStorageMode === 'b24' ? 'Б24 (общее для всех)' : 'localStorage (только этот браузер)');
+}
+async function renderPlanPreviewTable(){
+  const mk = monthKeyOf(currentDate);
+  const deals = await getDealsArrived(mk);
+  const cr = parseFloat(document.getElementById('plan-cr').value) || 0;
+  const done = Math.round(deals * cr / 100);
+  document.getElementById('plans-table').innerHTML =
+    '<thead><tr><th>Показатель (общий план на ОП)</th><th class="right">Значение на месяц</th></tr></thead><tbody>'
+    + `<tr><td>Назначенные встречи = сделок пришло (из Б24)</td><td class="right"><b>${deals}</b></td></tr>`
+    + `<tr><td>Целевой CR</td><td class="right">${cr}%</td></tr>`
+    + `<tr class="r-done"><td>План проведённых (= назначенные × CR)</td><td class="right"><b>${done}</b></td></tr>`
+    + '</tbody>';
+}
+function recalcPlanPreview(){ renderPlanPreviewTable(); }
+function savePlanFromForm(){
+  const mk = monthKeyOf(currentDate);
+  const data = {
+    cr: parseFloat(document.getElementById('plan-cr').value) || 0,
+    workdays: parseInt(document.getElementById('plan-workdays').value) || workdaysInMonth(currentDate),
+  };
+  if(planMonth && planMonth._id) data._id = planMonth._id;
+  const btn = document.getElementById('btn-save-plan'); btn.disabled = true; btn.textContent = 'Сохранение...';
+  savePlanMonth(mk, data).then(mode => {
+    btn.disabled = false; btn.textContent = 'Сохранить план';
+    const st = document.getElementById('plan-status');
+    if(st) st.textContent = 'Сохранено (' + (mode === 'b24' ? 'Б24' : 'localStorage') + ') ' + new Date().toLocaleTimeString('ru-RU');
+    log('💾 План месяца сохранён: ' + mk + ' cr=' + data.cr + ' → ' + mode);
+    renderDecomp();
+  });
+}
+async function renderDecomp(){
+  const wrap = document.getElementById('decomp-table'); if(!wrap) return;
+  const mk = monthKeyOf(currentDate);
+  const lbl = document.getElementById('decomp-month-lbl');
+  if(lbl) lbl.textContent = '· ' + currentDate.toLocaleDateString('ru-RU', {month:'long', year:'numeric'});
+  wrap.innerHTML = '<div style="text-align:center;color:#aaa;padding:16px">Загрузка...</div>';
+  if(decompMonthKey !== mk){
+    const [s,e] = monthRange(currentDate);
+    try{ decompEntries = await loadEntries(dateKey(s), dateKey(e)); }catch(err){ decompEntries = []; }
+    await loadPlanForMonth(mk);
+    decompMonthKey = mk;
+  } else if(!planMonth){
+    await loadPlanForMonth(mk);
+  }
+  const dealsArrived = await getDealsArrived(mk);
+  const days = monthWorkdays(currentDate);
+  const today = new Date(); today.setHours(23,59,59,999);
+  const dayIndex = {}; days.forEach((d,i) => dayIndex[dateKey(d)] = i);
+  const mgrs = getFilteredManagers().map(m => String(m.id));
+  const mgrSet = new Set(mgrs);
+  // ── ОБЩИЙ план на весь ОП ──
+  const cr = (planMonth && planMonth.cr != null) ? planMonth.cr : 75;
+  const wd = (planMonth && planMonth.workdays) || workdaysInMonth(currentDate);
+  const planAssignedTotal = dealsArrived;                       // сделок пришло
+  const planDoneTotal     = Math.round(planAssignedTotal * cr / 100);
+  const planACum = i => Math.round(planAssignedTotal * Math.min(i+1, wd) / wd);
+  const planDCum = i => Math.round(planDoneTotal * Math.min(i+1, wd) / wd);
+  const es = decompEntries.filter(e => (!mgrs.length || mgrSet.has(String(e.mgr))));
+  const fmtCol = d => String(d.getDate()).padStart(2,'0') + '.' + String(d.getMonth()+1).padStart(2,'0');
+  const pctv = (n,dn) => dn ? Math.round(n/dn*100) + '%' : '';
+  const isFuture = d => d.getTime() > today.getTime();
+  const ncol = days.length + 2;
+  let html = '<table class="an-table rep-t"><thead><tr><th>Показатель</th>';
+  days.forEach(d => html += `<th class="right">${fmtCol(d)}<br><span style="font-weight:400;font-size:10px">${['вс','пн','вт','ср','чт','пт','сб'][d.getDay()]}</span></th>`);
+  html += '<th class="right gtotal">Итого</th></tr></thead><tbody>';
+  // ── План (общий) ──
+  html += `<tr class="sec-row"><td colspan="${ncol}">План по назначенным и проведённым встречам · назн ${planAssignedTotal} (сделок пришло) / пров ${planDoneTotal} / CR ${cr}%</td></tr>`;
+  html += '<tr class="dec-plan"><td>Назначенные встречи (нарастающим)</td>';
+  days.forEach((d,i) => html += `<td class="decd">${planACum(i)}</td>`);
+  html += `<td class="right gtotal">${planAssignedTotal}</td></tr>`;
+  html += '<tr class="dec-plan"><td>Проведённые встречи (нарастающим)</td>';
+  days.forEach((d,i) => html += `<td class="decd">${planDCum(i)}</td>`);
+  html += `<td class="right gtotal">${planDoneTotal}</td></tr>`;
+  html += '<tr class="dec-plan"><td>CR (план)</td>';
+  days.forEach(() => html += `<td class="decd">${cr}%</td>`);
+  html += `<td class="right gtotal">${cr}%</td></tr>`;
+  // ── Факт-блоки: ТМ (полный) и Свои (короткий). План общий; отклонения ТМ считаются к нему. ──
+  const blocks = [
+    { name:'Встреч от ТМ', match: e => e.source === 'tm',  rows:['a_day','a_cum','a_dev','d_day','d_cum','d_dev','cr','cr_dev','cr_wk'] },
+    { name:'Встреч Своих', match: e => e.source === 'own', rows:['a_day','a_cum','d_day','d_cum','cr'] },
+  ];
+  const LABELS = {
+    a_day:'Назначенные встречи (день в день)',
+    a_cum:'Назначенные встречи (нарастающим итогом)',
+    a_dev:'Отклонение',
+    d_day:'Проведённые встречи (день в день)',
+    d_cum:'Проведённые встречи (нарастающим итогом)',
+    d_dev:'Отклонение',
+    cr:'CR',
+    cr_dev:'Отклонение CR (п.п.)',
+    cr_wk:'CR недельный',
+  };
+  blocks.forEach(b => {
+    const A = days.map(()=>0), D = days.map(()=>0);
+    es.forEach(e => {
+      if(!b.match(e)) return;
+      const i = dayIndex[e.date]; if(i === undefined) return;
+      A[i]++;
+      const seq = parseJournal(e.journal); const final = seq.length ? seq[seq.length-1] : e.status;
+      if(final === 'done') D[i]++;
+    });
+    const aCum = [], dCum = []; let aC = 0, dC = 0;
+    days.forEach((d,i) => { aC += A[i]; dC += D[i]; aCum.push(aC); dCum.push(dC); });
+    let wkc = 0; const weekIdx = days.map((d,i) => { if(i>0 && d.getDay()===1) wkc++; return wkc; });
+    html += `<tr class="sec-row"><td colspan="${ncol}">Факт: ${b.name}</td></tr>`;
+    b.rows.forEach(k => {
+      html += `<tr><td>${LABELS[k]}</td>`;
+      days.forEach((d,i) => {
+        const fut = isFuture(d);
+        let val = '', cls = 'decd';
+        if(k === 'a_day')      val = fut ? '' : (A[i] || 0);
+        else if(k === 'a_cum') val = fut ? '' : aCum[i];
+        else if(k === 'd_day') val = fut ? '' : (D[i] || 0);
+        else if(k === 'd_cum') val = fut ? '' : dCum[i];
+        else if(k === 'a_dev'){ if(!fut){ const dev = aCum[i] - planACum(i); val = dev; cls += dev < 0 ? ' dec-dev-neg' : ' dec-dev-pos'; } }
+        else if(k === 'd_dev'){ if(!fut){ const dev = dCum[i] - planDCum(i); val = dev; cls += dev < 0 ? ' dec-dev-neg' : ' dec-dev-pos'; } }
+        else if(k === 'cr'){ if(!fut){ val = pctv(dCum[i], aCum[i]); cls += ' dec-cr'; } }
+        else if(k === 'cr_dev'){ if(!fut && aCum[i]){ const dev = Math.round(dCum[i]/aCum[i]*100) - cr; val = dev + '%'; cls += dev < 0 ? ' dec-dev-neg' : ' dec-dev-pos'; } }
+        else if(k === 'cr_wk'){ if(!fut){ const wk = weekIdx[i]; let aw = 0, dw = 0; for(let j=0;j<=i;j++){ if(weekIdx[j]===wk){ aw += A[j]; dw += D[j]; } } val = aw ? pctv(dw, aw) : ''; cls += ' dec-cr'; } }
+        if(fut) cls += ' future';
+        html += `<td class="${cls}">${val === '' ? '' : val}</td>`;
+      });
+      const lastA = aCum[days.length-1] || 0, lastD = dCum[days.length-1] || 0;
+      let tv = '';
+      if(k === 'a_day' || k === 'a_cum') tv = lastA;
+      else if(k === 'd_day' || k === 'd_cum') tv = lastD;
+      else if(k === 'a_dev') tv = lastA - planAssignedTotal;
+      else if(k === 'd_dev') tv = lastD - planDoneTotal;
+      else if(k === 'cr') tv = pctv(lastD, lastA);
+      else if(k === 'cr_dev') tv = lastA ? (Math.round(lastD/lastA*100) - cr) + '%' : '';
+      html += `<td class="right gtotal">${tv}</td></tr>`;
+    });
+  });
+  html += '</tbody></table>';
+  wrap.innerHTML = html;
+  setTimeout(fitBX24Window, 50);
+}
+// ════════════════════════════════════════════════
+//  МОДАЛКА
+// ════════════════════════════════════════════════
+function buildMgrOptions(list, selectedId) {
+  const base = list.slice();
+  if (selectedId && !base.find(m => m.id === String(selectedId))) {
+    const known = managers.find(m => m.id === String(selectedId));
+    base.push({ id: String(selectedId), name: (known ? known.name : ('ID ' + selectedId)) + ' ⚠️ вне сегмента' });
+  }
+  return base.map(m =>
+    `<option value="${m.id}"${m.id === String(selectedId) ? ' selected' : ''}>${m.name}</option>`
+  ).join('');
+}
+function onSegmentChange() {
+  const segVal   = document.getElementById('m-segment').value;
+  const filtered = managersForSegmentValue(segVal);
+  const mgrSel   = document.getElementById('m-mgr');
+  const keep     = mgrSel.value;
+  mgrSel.innerHTML = buildMgrOptions(filtered || managers, keep);
+  if (!filtered && segVal) {
+    log('⚠️ Для сегмента "' + (segmentFieldItems.find(i=>i.id===segVal)||{}).label + '" не найден отдел/менеджеры — показаны все менеджеры.');
+  }
+}
+function canEditEntry(entry) {
+  if (!entry) return true;
+  if (!currentUserId) return true;      // нет данных о юзере → не блокируем
+  if (currentUserIsAdmin) return true;
+  const me = String(currentUserId);
+  return entry.mgr === me || entry.assigned === me || entry.creator === me;
+}
+function applyEditableState(editable) {
+  const ids = ['m-tmqual','m-segment','m-mgr','m-date','m-time','m-source','m-tm','m-client','m-status'];
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.disabled = !editable;
+  });
+  const save = document.getElementById('btn-save');
+  if (save) save.style.display = editable ? '' : 'none';
+  const note = document.getElementById('readonly-note');
+  if (note) note.style.display = editable ? 'none' : 'block';
+}
+// Открыть карточку лида/сделки. Универсальный помощник для ссылки в модалке и ПКМ.
+// ПРАВКА №2: приложение размещено КРОСС-ДОМЕННО (github.io) относительно портала
+// crm.seller24.ru, поэтому родной слайдер портала (window.top.BX) недоступен —
+// браузер блокирует доступ к чужому origin. А BX24.openPath в режиме
+// полностраничного приложения молча не открывает карточку. Единственный надёжный
+// кросс-доменный способ ПО КЛИКУ — открыть карточку в новой вкладке (это всегда
+// разрешено при пользовательском клике). Функция НЕ async и открывает вкладку
+// синхронно, чтобы не потерять «пользовательский жест» и не словить блокировку.
+function openEntityPath(path) {
+  const domain = currentDomain || (location.hostname.endsWith('seller24.ru') ? location.hostname : 'crm.seller24.ru');
+  const url = 'https://' + domain + path;
+
+  // 1) Новая вкладка — надёжно работает по клику даже из кросс-доменного iframe.
+  let win = null;
+  try { win = window.open(url, '_blank', 'noopener'); } catch (e) { log('⚠️ window.open: ' + e.message); }
+  if (win) { log('➡️ Карточка открыта в новой вкладке: ' + url); return; }
+
+  // 2) Если вкладку заблокировал popup-блокер — пробуем BX24.openPath (слайдер).
+  try {
+    if (typeof BX24 !== 'undefined' && typeof BX24.openPath === 'function') {
+      BX24.openPath(path, function () {});
+      log('➡️ Карточка через BX24.openPath: ' + path);
+      return;
+    }
+  } catch (e) { log('⚠️ BX24.openPath: ' + e.message); }
+
+  // 3) Крайний фолбэк — навигация окна.
+  log('➡️ Фолбэк-навигация: ' + url);
+  try {
+    if (window.top && window.top !== window.self) window.top.location.href = url;
+    else location.href = url;
+  } catch (e) {
+    try { location.href = url; } catch (e2) {}
+  }
+}
+function openEntityCard() {
+  if (!modalEntityId) return;
+  const path = (modalEntityType === 'deal' ? '/crm/deal/details/' : '/crm/lead/details/') + modalEntityId + '/';
+  openEntityPath(path);
+}
+function openModal(id, mgrId, slot, date) {
+  log('🖱️ openModal: id=' + id + ', mgr=' + mgrId + ', slot=' + slot + ', date=' + date);
+  editId = id; modalMgr = mgrId; modalSlot = slot; modalDate = date;
+  document.getElementById('m-mgr').innerHTML = buildMgrOptions(managers, mgrId);
+  document.getElementById('m-tm').innerHTML = tms.map(t =>
+    `<option value="${t.id}">${t.name}</option>`
+  ).join('');
+  document.getElementById('m-segment').innerHTML = '<option value="">— не указана —</option>' +
+    segmentFieldItems.map(i => `<option value="${i.id}">${i.label}</option>`).join('');
+  document.getElementById('m-tmqual').innerHTML = '<option value="">— не указан —</option>' +
+    tmqualItems.map(i => `<option value="${i.id}">${escapeHtml(i.label)}</option>`).join('');
+  const _pad = t => { const p = String(t || '9:00').split(':'); return String(p[0]).padStart(2,'0') + ':' + String(p[1] || '00').padStart(2,'0'); };
+  document.getElementById('m-date').value = date;
+  document.getElementById('m-time').value = _pad(slot);
+  updateDateTimePreview();
+  document.getElementById('modal-title').textContent = id ? 'Редактировать встречу' : 'Новая встреча';
+  const leadInfo = document.getElementById('lead-id-info');
+  const activeLeadId = id || currentLeadId;
+  const e0 = id ? allEntries.find(x => x.id === id) : null;
+  const entityType = (e0 && e0.entity) || 'lead';
+  if (activeLeadId) {
+    leadInfo.style.display = 'block';
+    modalEntityId = activeLeadId;
+    modalEntityType = entityType;
+    document.getElementById('modal-lead-label').textContent =
+      (entityType === 'deal' ? 'Сделка #' : 'Лид #') + activeLeadId + ' — открыть карточку';
+  } else {
+    leadInfo.style.display = 'none';
+    modalEntityId = null;
+  }
+  const editable = canEditEntry(e0);
+  applyEditableState(editable);
+  document.getElementById('btn-del').style.display = (id && editable) ? 'block' : 'none';
+  if (id) {
+    const e = allEntries.find(x => x.id === id);
+    if (e) {
+      document.getElementById('m-source').value  = e.source === 'own' ? 'own' : 'tm';
+      document.getElementById('m-client').value  = e.client || '';
+      document.getElementById('m-status').value  = e.status || 'assigned';
+      document.getElementById('m-tmqual').value  = (e.tmqual && e.tmqual[0]) || '';
+      if (e.time) document.getElementById('m-time').value = _pad(e.time);
+      if (e.tm) document.getElementById('m-tm').value = e.tm;
+      document.getElementById('m-segment').value = e.segment || '';
+    }
+    onSegmentChange();
+  } else {
+    document.getElementById('m-source').value = currentLeadId ? 'tm' : 'tm';
+    document.getElementById('m-client').value = '';
+    document.getElementById('m-segment').value = activeSegmentId || '';
+    if (currentLeadId) {
+      apiOne('crm.lead.get', { id: parseInt(currentLeadId) })
+        .then(lead => {
+          if (lead && lead.TITLE && !document.getElementById('m-client').value) {
+            document.getElementById('m-client').value = lead.TITLE;
+          }
+          if (lead && lead[F.segment]) {
+            document.getElementById('m-segment').value = String(lead[F.segment]);
+            onSegmentChange();
+            log('🏷️ Сегмент лида #' + currentLeadId + ' подтянут автоматически');
+          }
+          // Авто-подстановка статуса ТМ квалификации из лида
+          const tq = lead && lead[F.tmqual];
+          const tqId = Array.isArray(tq) ? (tq[0] != null ? String(tq[0]) : '') : (tq ? String(tq) : '');
+          if (tqId) {
+            document.getElementById('m-tmqual').value = tqId;
+            log('🏷️ Статус ТМ квалификации лида #' + currentLeadId + ' подтянут автоматически');
+          }
+        })
+        .catch(e => log('⚠️ crm.lead.get (modal): ' + e.message));
+    }
+    document.getElementById('m-status').value = 'assigned';
+    onSegmentChange();
+  }
+  toggleTM();
+  applyStatusColor();
+  try {
+    if (typeof BX24 !== 'undefined') {
+      if (typeof BX24.scrollParentWindow === 'function') BX24.scrollParentWindow(0);
+      if (typeof BX24.resizeWindow === 'function') {
+        const vh = Math.min(window.screen.availHeight || 900, 900);
+        BX24.resizeWindow(document.body.scrollWidth, vh);
+      }
+    }
+    window.scrollTo(0, 0);
+  } catch (e) { /* ignore */ }
+  const mb = document.getElementById('modal-bg');
+  mb.classList.add('open');
+  mb.scrollTop = 0;
+  const mdl = mb.querySelector('.modal');
+  if (mdl) mdl.scrollTop = 0;
+}
+function updateDateTimePreview() {
+  const d = document.getElementById('m-date').value;
+  const t = document.getElementById('m-time').value;
+  const box = document.getElementById('dt-preview');
+  if (!box) return;
+  if (!d || !t) { box.textContent = '📅 Выберите дату и время'; return; }
+  const [y, m, day] = d.split('-').map(Number);
+  const dt = new Date(y, m - 1, day);
+  const dow  = ['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'][dt.getDay()];
+  const mon  = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'][m - 1];
+  box.textContent = '📅 ' + day + ' ' + mon + ' ' + y + ' (' + dow + '), ' + t;
+}
+function toggleTM() {
+  document.getElementById('tm-field').style.display =
+    document.getElementById('m-source').value === 'own' ? 'none' : 'block';
+}
+// Живая подсветка селекта статуса в модалке цветом соответствующего статуса.
+function applyStatusColor() {
+  const sel = document.getElementById('m-status'); if (!sel) return;
+  const map = { assigned:'--st-assigned', confirmed:'--st-confirmed', done:'--st-done',
+                moved:'--st-moved', cancel:'--st-cancel', given_tm:'--st-giventm' };
+  const c = 'var(' + (map[sel.value] || '--st-assigned') + ')';
+  sel.style.borderColor = c;
+  sel.style.borderLeft  = '6px solid ' + c;
+  sel.style.color       = c;
+  sel.style.fontWeight  = '700';
+}
+function closeModal() {
+  document.getElementById('modal-bg').classList.remove('open');
+  setTimeout(fitBX24Window, 50);
+}
+document.getElementById('modal-bg').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeModal();
+});
+// ════════════════════════════════════════════════
+//  ПЕРЕКЛЮЧАТЕЛИ
+// ════════════════════════════════════════════════
+let currentView = 'grid'; // 'grid' | 'report'
+function setView(v) {
+  currentView = v;
+  document.getElementById('premium-title').textContent = ({grid:'Шахматка встреч',report:'Аналитика за период',decomp:'Декомпозиция ОП'})[v];
+  document.getElementById('view-grid').style.display   = v === 'grid'   ? '' : 'none';
+  document.getElementById('view-report').style.display = v === 'report' ? '' : 'none';
+  document.getElementById('view-decomp').style.display = v === 'decomp' ? '' : 'none';
+  document.getElementById('vs-grid').classList.toggle('active',   v === 'grid');
+  document.getElementById('vs-report').classList.toggle('active', v === 'report');
+  document.getElementById('vs-decomp').classList.toggle('active', v === 'decomp');
+  const qBtn = document.querySelector('#period-tabs [data-period="quarter"]');
+  if (qBtn) qBtn.style.display = (v === 'grid') ? 'none' : '';
+  if (v === 'grid' && period === 'quarter') {
+    const mBtn = document.querySelector('#period-tabs [data-period="month"]');
+    if (mBtn) setPeriod('month', mBtn);
+  }
+  if (v === 'grid') renderGrid();
+  else if (v === 'report') renderAnalytics();
+  else if (v === 'decomp') initDecompView();
+  setTimeout(fitBX24Window, 60);
+}
+function setPeriod(p, el) {
+  period = p;
+  document.querySelectorAll('#period-tabs .tab-btn').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  const ri = document.getElementById('range-inputs');
+  const dp = document.getElementById('date-pick');
+  if (p === 'range') {
+    ri.style.display = 'flex'; dp.style.display = 'none';
+    const y = currentDate.getFullYear(), m = currentDate.getMonth();
+    const from = new Date(y, m, 1), to = new Date(y, m+1, 0);
+    document.getElementById('date-from').value = dateKey(from);
+    document.getElementById('date-to').value   = dateKey(to);
+    dateFrom = from; dateTo = to;
+  } else {
+    ri.style.display = 'none'; dp.style.display = '';
+  }
+  loadData();
+}
+function onDateChange() {
+  const dp = document.getElementById('date-pick');
+  if (dp.value) currentDate = new Date(dp.value + 'T12:00:00');
+  loadData();
+}
+function onRangeChange() {
+  const f = document.getElementById('date-from').value;
+  const t = document.getElementById('date-to').value;
+  if (f) dateFrom = new Date(f + 'T12:00:00');
+  if (t) dateTo   = new Date(t + 'T12:00:00');
+  if (dateFrom && dateTo && dateFrom <= dateTo) loadData();
+}
+// ════════════════════════════════════════════════
+//  ЗАГРУЗКА
+// ════════════════════════════════════════════════
+function setStatus(msg, type='') {
+  const el = document.getElementById('status');
+  el.textContent = msg;
+  el.className   = 'status-bar' + (type ? ' '+type : '');
+}
+const BUILD_VERSION = 'shahmatka build 2026-08-05 #62 (карточки открываются в новой вкладке — кросс-домен github.io)';
+function log(msg) {
+  const b = document.getElementById('debug-box');
+  b.style.display = 'block';
+  b.innerHTML += msg + '<br>';
+  const lines = b.innerHTML.split('<br>');
+  if (lines.length > 400) b.innerHTML = lines.slice(-400).join('<br>');
+}
+let usersLoaded = false;
+async function loadData(forceReloadUsers=false) {
+  setStatus('Загрузка...', 'loading');
+  if (forceReloadUsers) decompMonthKey = '';   // заставить декомпозицию перечитать месяц
+  const dates = getDates();
+  const from  = dateKey(dates[0]);
+  const to    = dateKey(dates[dates.length - 1]);
+  // ── 1. МГНОВЕННАЯ ОТРИСОВКА ИЗ КЭША ──
+  const cachedUsers = !forceReloadUsers && cacheGet('sh_users_premium_v2', 60 * 60 * 1000);
+  const cachedLeads = !forceReloadUsers && cacheGet('sh_leads_' + from + '_' + to, 90 * 1000);
+  if (cachedUsers && cachedLeads) {
+    managers = cachedUsers.managers;
+    tms      = cachedUsers.tms;
+    addExtraManagers();
+    const sel = document.getElementById('mgr-filter');
+    if (sel) {
+      const cur = sel.value;
+      sel.innerHTML = '<option value="">Все менеджеры</option>' +
+        managers.map(m => `<option value="${m.id}"${m.id===cur?' selected':''}>${m.name}</option>`).join('');
+    }
+    allEntries = cachedLeads.map(item => mapLead(item));
+    document.getElementById('grid-loader').style.display = 'none';
+    document.getElementById('grid').style.display = '';
+    renderGrid(); renderAnalytics();
+    setStatus('Из кэша, обновляем...', 'loading');
+    usersLoaded = true;
+  } else {
+    document.getElementById('grid-loader').style.display = 'block';
+    document.getElementById('grid').style.display = 'none';
+  }
+  // ── 2. ФОНОВОЕ ОБНОВЛЕНИЕ ──
+  try {
+    if (!usersLoaded || forceReloadUsers) {
+      const [_, entries] = await Promise.all([
+        loadUsers(forceReloadUsers),
+        loadEntries(from, to, forceReloadUsers),
+      ]);
+      usersLoaded = true;
+      allEntries  = entries || [];
+    } else {
+      allEntries = (await loadEntries(from, to, forceReloadUsers)) || [];
+    }
+    // Предыдущий период — для стрелок динамики в отчёте (фоново, не критично).
+    try {
+      const pv = getPrevDates();
+      const pf = dateKey(pv[0]);
+      const pt = dateKey(pv[pv.length - 1]);
+      prevEntries = (await loadEntries(pf, pt, forceReloadUsers)) || [];
+    } catch (e) {
+      prevEntries = [];
+      log('⚠️ Предыдущий период не загружен: ' + e.message);
+    }
+    if (currentLeadId) {
+      try {
+        const lead = await apiOne('crm.lead.get', { id: parseInt(currentLeadId) });
+        if (!lead) {
+          log('❌ Лид #' + currentLeadId + ' не найден');
+        } else {
+          log('📋 Лид #' + currentLeadId + ' получен. ' + F.date + ' = ' + (lead[F.date] || 'ПУСТО'));
+          log('   менеджер ASSIGNED_BY_ID = ' + lead.ASSIGNED_BY_ID + ', статус = ' + JSON.stringify(lead[F.status]));
+          if (!lead[F.date]) {
+            log('⚠️ В лиде поле ' + F.date + ' пустое — встреча не назначена');
+          } else {
+            const mapped = mapLead(lead);
+            log('   → mapped: date=' + mapped.date + ', slot=' + mapped.slot + ', mgr=' + mapped.mgr + ', status=' + mapped.status);
+            const mgrInList = managers.find(m => m.id === mapped.mgr);
+            if (!mgrInList) {
+              log('⚠️ Менеджер #' + mapped.mgr + ' НЕ в отделе ОП. Добавлю его в сетку временно.');
+              try {
+                const result = await apiAll('user.get', { FILTER: { ID: mapped.mgr } });
+                const u = (Array.isArray(result) && result.length) ? result[0] : null;
+                const userName = u ? ((u.NAME || '') + ' ' + (u.LAST_NAME || '')).trim() : '';
+                const displayName = userName || ('Пользователь #' + mapped.mgr);
+                managers.push({ id: mapped.mgr, name: displayName + ' (вне отдела ОП)' });
+                const sel = document.getElementById('mgr-filter');
+                if (sel) {
+                  sel.innerHTML = '<option value="">Все менеджеры</option>' +
+                    managers.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+                }
+                log('✅ Добавлен: ' + displayName);
+              } catch (e) {
+                log('⚠️ user.get для #' + mapped.mgr + ': ' + e.message);
+                managers.push({ id: mapped.mgr, name: 'Пользователь #' + mapped.mgr + ' (вне отдела ОП)' });
+              }
+            } else {
+              log('✅ Менеджер: ' + mgrInList.name);
+            }
+            allEntries = allEntries.filter(e => e.id !== currentLeadId);
+            allEntries.push(mapped);
+            log('🎯 Лид добавлен в сетку. Всего entries: ' + allEntries.length);
+            if (!autoJumpDone) {
+              const todayKey = dateKey(currentDate);
+              if (mapped.date && mapped.date !== todayKey) {
+                const [y, m, d] = mapped.date.split('-').map(Number);
+                currentDate = new Date(y, m - 1, d);
+                document.getElementById('date-pick').value = mapped.date;
+                log('📅 Дата шахматки переключена на ' + mapped.date);
+              }
+              autoJumpDone = true;
+            }
+            if (mapped.segment) {
+              activeSegmentId = mapped.segment;
+              const segSel = document.getElementById('segment-filter');
+              if (segSel) segSel.value = mapped.segment;
+              log('🏷️ Сегмент лида: ' + (segmentIdToLetter[mapped.segment] || mapped.segment) + ' — фильтрую сетку по отделу');
+            }
+          }
+        }
+      } catch (e) {
+        log('⚠️ Ошибка получения лида: ' + e.message);
+      }
+    }
+    setStatus('Обновлено ' + new Date().toLocaleTimeString('ru-RU'));
+  } catch (e) {
+    setStatus('Ошибка: ' + e.message, 'error');
+    log('❌ loadData: ' + e.message);
+    if (!Array.isArray(allEntries)) allEntries = [];
+  } finally {
+    document.getElementById('grid-loader').style.display = 'none';
+    document.getElementById('grid').style.display = '';
+    renderGrid();
+    renderAnalytics();
+    if (currentView === 'decomp') renderDecomp();
+  }
+}
+function clearLead() {
+  currentLeadId = null;
+  document.getElementById('lead-banner').style.display = 'none';
+  activeSegmentId = '';
+  const segSel = document.getElementById('segment-filter');
+  if (segSel) segSel.value = '';
+  renderGrid();
+  renderAnalytics();
+}
+// ════════════════════════════════════════════════
+//  ПРИВЯЗКА ВКЛАДКИ К ЛИДУ/СДЕЛКЕ (placement.bind)
+// ════════════════════════════════════════════════
+const HANDLER_URL = window.location.origin + window.location.pathname;
+const PLACEMENTS  = [
+  'CRM_LEAD_DETAIL_TAB',
+  'CRM_DEAL_DETAIL_TAB',
+  'CRM_LEAD_LIST_MENU',
+  'CRM_DEAL_LIST_MENU',
+];
+function loadBX24() {
+  return new Promise((resolve, reject) => {
+    if (typeof BX24 !== 'undefined') return resolve();
+    const s = document.createElement('script');
+    s.src = '//api.bitrix24.com/api/v1/';
+    s.async = true;
+    s.onload  = () => resolve();
+    s.onerror = () => reject(new Error('не загрузился'));
+    document.head.appendChild(s);
+    setTimeout(() => reject(new Error('таймаут')), 3000);
+  });
+}
+async function checkPlacements() {
+  try {
+    await loadBX24();
+  } catch (e) {
+    log('⚠️ BX24.js: ' + e.message + ' (привязка вкладок и автоопределение лида недоступны)');
+    return;
+  }
+  BX24.init(async function () {
+    fitBX24Window();
+    try {
+      BX24.callMethod('user.current', {}, function (res) {
+        if (!res.error()) {
+          const u = res.data();
+          currentUserId = String(u.ID || '');
+          currentUserIsAdmin = (u.ADMIN === true || u.ADMIN === 'Y');
+          log('👤 Текущий пользователь: ' + (u.NAME || '') + ' ' + (u.LAST_NAME || '') +
+              ' (id=' + currentUserId + ')' + (currentUserIsAdmin ? ' [админ]' : ''));
+        } else {
+          log('⚠️ user.current: ' + JSON.stringify(res.error()) + ' — редактирование чужих встреч не ограничивается.');
+        }
+      });
+    } catch (e) {
+      log('⚠️ user.current: ' + e.message);
+    }
+    try {
+      const info = BX24.placement.info();
+      log('📍 Placement: ' + info.placement + (info.options ? ' ' + JSON.stringify(info.options) : ''));
+      const opts = info.options || {};
+      const entityId = opts.ID || opts.id || opts.ENTITY_ID || opts.entityId;
+      if (entityId && (info.placement === 'CRM_LEAD_DETAIL_TAB' || info.placement === 'CRM_LEAD_LIST_MENU')) {
+        currentLeadId = String(entityId);
+        // Проверяем: не сконвертирован ли лид? Если у него есть связанная сделка
+        // со встречей — активная сущность = сделка, показываем встречу сделки.
+        try {
+          if (!DF || !DF.date) await loadDealFields();
+          const active = await resolveActiveEntity(currentLeadId);
+          activeEntity = active;
+          if (active.type === 'deal') {
+            currentDealId = active.dealId;
+            currentLeadId = null; // переключаемся на контекст сделки
+            await showDealMeeting(currentDealId);
+          } else {
+            showLeadBanner();
+            renderGrid();
+          }
+        } catch (e) {
+          log('⚠️ Определение активной сущности: ' + e.message);
+          showLeadBanner();
+          renderGrid();
+        }
+      } else if (entityId && (info.placement === 'CRM_DEAL_DETAIL_TAB' || info.placement === 'CRM_DEAL_LIST_MENU')) {
+        currentDealId = String(entityId);
+        activeEntity = { type: 'deal', id: String(entityId) };
+        // После конвертации актуальная встреча живёт В СДЕЛКЕ. Показываем встречу
+        // самой сделки, а не перескакиваем на исходный лид.
+        try {
+          await showDealMeeting(currentDealId);
+        } catch (e) {
+          log('⚠️ Загрузка встречи сделки #' + currentDealId + ': ' + e.message);
+        }
+      }
+    } catch (e) {
+      log('⚠️ placement.info: ' + e.message);
+    }
+    BX24.callMethod('placement.get', {}, function (result) {
+      if (result.error()) { log('⚠️ placement.get: ' + JSON.stringify(result.error())); return; }
+      const bound = (result.data() || []).map(p => p.placement);
+      const missing = PLACEMENTS.filter(p => !bound.includes(p));
+      if (missing.length) {
+        log('🔧 Не привязано: ' + missing.join(', ') + ' — привязываю автоматически...');
+        document.getElementById('placement-banner').style.display = 'block';
+        registerPlacements();
+      } else {
+        log('✅ Все placement привязаны: ' + bound.join(', '));
+      }
+    });
+  });
+}
+const WEBHOOK_URL = WEBHOOK.replace(/\/$/, '');
+function bindOne(placement) {
+  return new Promise(async resolve => {
+    let done = false;
+    const timer = setTimeout(async () => {
+      if (done) return;
+      done = true;
+      log('⏰ ' + placement + ': BX24 не отвечает 8с, пробую через webhook...');
+      try {
+        const url = WEBHOOK_URL + '/placement.bind.json?PLACEMENT=' + encodeURIComponent(placement)
+          + '&HANDLER=' + encodeURIComponent(HANDLER_URL)
+          + '&TITLE=' + encodeURIComponent('Шахматка');
+        const r = await fetch(url);
+        const j = await r.json();
+        if (j.error) {
+          log('❌ webhook ' + placement + ': ' + j.error + ' / ' + (j.error_description || ''));
+          resolve({ ok: false, placement, error: j.error_description || j.error });
+        } else {
+          log('✅ ' + placement + ' (через webhook)');
+          resolve({ ok: true, placement });
+        }
+      } catch (e) {
+        log('❌ webhook ' + placement + ': ' + e.message);
+        resolve({ ok: false, placement, error: e.message });
+      }
+    }, 8000);
+    BX24.callMethod('placement.bind', {
+      PLACEMENT: placement, HANDLER: HANDLER_URL, TITLE: 'Шахматка',
+    }, function(result) {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      if (result.error()) {
+        const err = result.error();
+        if (err.ex && /already/i.test(err.ex.error_description || '')) {
+          log('☑ ' + placement + ': уже привязан');
+          resolve({ ok: true, placement });
+        } else {
+          const msg = err.ex ? err.ex.error_description : JSON.stringify(err);
+          log('❌ ' + placement + ': ' + msg);
+          resolve({ ok: false, placement, error: msg });
+        }
+      } else {
+        log('✅ ' + placement + ' (через BX24)');
+        resolve({ ok: true, placement });
+      }
+    });
+  });
+}
+async function registerPlacements() {
+  const btn = document.getElementById('btn-bind');
+  const setBtn = (text, color) => {
+    if (btn) { btn.textContent = text; if (color) { btn.style.background = color; btn.style.borderColor = color; } }
+  };
+  log('🔧 registerPlacements: старт');
+  setBtn('⏳ Привязываю...');
+  if (typeof BX24 === 'undefined') {
+    log('⚠️ BX24 нет, использую только webhook');
+  }
+  const results = await Promise.all(PLACEMENTS.map(bindOne));
+  const ok      = results.filter(r => r.ok).length;
+  const errors  = results.filter(r => !r.ok);
+  if (errors.length === 0) {
+    setBtn('✅ Привязано! Обнови Б24 (F5)', '#3B6D11');
+    log('🎉 Все ' + ok + ' placement привязаны');
+  } else {
+    const insufficient = errors.some(e => /insufficient_scope|higher privileges/i.test(e.error || ''));
+    if (insufficient) {
+      setBtn('❌ Нет прав placement в вебхуке', '#c0392b');
+      log('❗ Webhook без права "Встраивание приложений (placement)" — добавьте в настройках вебхука');
+    } else {
+      setBtn('❌ Ошибка (' + errors.length + ') — см. лог внизу', '#c0392b');
+    }
+  }
+}
+// Определяет "активную сущность" встречи по ID лида:
+// если существует сделка с этим LEAD_ID — активная = сделка, иначе = лид.
+// Возвращает {type:'deal'|'lead', id, dealId?, leadId}.
+async function resolveActiveEntity(leadId) {
+  const lid = String(leadId);
+  try {
+    if (DF && DF.date) {
+      const SELECT = ['ID','LEAD_ID', DF.date, DF.status, DF.manager, DF.tm, DF.segment, DF.tmqual, DF.journal,
+                      'TITLE','STATUS_ID','SOURCE_ID','ASSIGNED_BY_ID','CREATED_BY_ID'].filter(Boolean);
+      const res = await apiPage('crm.deal.list', { filter: { LEAD_ID: parseInt(lid) }, select: SELECT, start: 0 });
+      const deals = Array.isArray(res.result) ? res.result : [];
+      // Берём сделку с заполненной датой встречи (актуальная встреча)
+      const withMeeting = deals.find(d => d[DF.date]) || deals[0];
+      if (withMeeting) {
+        log('🔗 Лид #' + lid + ' сконвертирован → активная сущность: сделка #' + withMeeting.ID);
+        return { type: 'deal', id: String(withMeeting.ID), dealId: String(withMeeting.ID), leadId: lid, raw: withMeeting };
+      }
+    }
+  } catch (e) {
+    log('⚠️ resolveActiveEntity: ' + e.message);
+  }
+  return { type: 'lead', id: lid, leadId: lid };
+}
+// Грузит встречу конкретной СДЕЛКИ и показывает её в сетке.
+// Требует, чтобы поля сделки были определены (DF). Помечает встречу как текущую.
+async function showDealMeeting(dealId) {
+  if (!DF || !DF.date) { await loadDealFields(); }
+  if (!DF || !DF.date) { log('⚠️ Не определены поля встречи в сделках — не могу показать встречу сделки.'); return; }
+  const SELECT = ['ID','TITLE','STATUS_ID','SOURCE_ID','ASSIGNED_BY_ID','CREATED_BY_ID','LEAD_ID',
+                  DF.date, DF.status, DF.manager, DF.tm, DF.segment, DF.tmqual, DF.journal, DF.calId].filter(Boolean);
+  const deal = await apiOne('crm.deal.get', { id: parseInt(dealId), select: SELECT });
+  if (!deal) { log('❌ Сделка #' + dealId + ' не найдена'); return; }
+  if (!deal[DF.date]) {
+    log('⚠️ В сделке #' + dealId + ' поле даты встречи пустое — встреча не назначена.');
+    currentDealEntryId = null;
+    showLeadBanner();
+    renderGrid();
+    return;
+  }
+  const mapped = mapDeal(deal);
+  if (!mapped) { log('⚠️ Не удалось разобрать встречу сделки #' + dealId); return; }
+  log('📋 Встреча сделки #' + dealId + ': date=' + mapped.date + ', mgr=' + mapped.mgr + ', status=' + mapped.status);
+  // Менеджер может быть не в отделе ОП — добавим в сетку временно
+  if (mapped.mgr && !managers.find(m => m.id === mapped.mgr)) {
+    try {
+      const result = await apiAll('user.get', { FILTER: { ID: mapped.mgr } });
+      const u = (Array.isArray(result) && result.length) ? result[0] : null;
+      const nm = u ? ((u.NAME||'')+' '+(u.LAST_NAME||'')).trim() : ('Пользователь #' + mapped.mgr);
+      managers.push({ id: mapped.mgr, name: nm + ' (вне отдела ОП)' });
+    } catch (e) { managers.push({ id: mapped.mgr, name: 'Пользователь #' + mapped.mgr }); }
+  }
+  // Кладём встречу сделки в сетку (id с префиксом, чтобы не путать с лидами)
+  currentDealEntryId = mapped.id;
+  allEntries = allEntries.filter(e => !(e.entity === 'deal' && e.id === mapped.id));
+  allEntries.push(mapped);
+  // Переключаемся на дату встречи
+  if (!autoJumpDone && mapped.date && mapped.date !== dateKey(currentDate)) {
+    const [y,m,d] = mapped.date.split('-').map(Number);
+    currentDate = new Date(y, m-1, d);
+    const dp = document.getElementById('date-pick'); if (dp) dp.value = mapped.date;
+    autoJumpDone = true;
+  }
+  showLeadBanner();
+  renderGrid();
+  log('🎯 Встреча сделки #' + dealId + ' в сетке.');
+}
+// ════════════════════════════════════════════════
+//  СТАРТ
+// ════════════════════════════════════════════════
+document.getElementById('date-pick').value = dateKey(currentDate);
+function showLeadBanner() {
+  const banner = document.getElementById('lead-banner');
+  banner.style.display = 'block';
+  const titleEl = document.getElementById('lead-banner-title');
+  const domain = currentDomain || (location.hostname.endsWith('seller24.ru') ? location.hostname : 'crm.seller24.ru');
+  // Контекст сделки (после конвертации) — показываем сделку, а не лид
+  if (currentDealId && !currentLeadId) {
+    titleEl.textContent = 'Сделка #' + currentDealId;
+    const dealUrl = 'https://' + domain + '/crm/deal/details/' + currentDealId + '/';
+    banner.style.cursor = 'pointer';
+    banner.onclick = () => { try { (window.top && window.top!==window.self ? window.top.location.href=dealUrl : window.open(dealUrl,'_blank')); } catch(e){ window.open(dealUrl,'_blank'); } };
+    apiOne('crm.deal.get', { id: parseInt(currentDealId) }).then(deal => {
+      const t = deal && deal.TITLE ? ' — ' + escapeHtml(deal.TITLE) : '';
+      titleEl.innerHTML = '<u>Сделка #' + currentDealId + t + '</u> <small>(открыть карточку)</small>';
+    }).catch(()=>{});
+    return;
+  }
+  titleEl.textContent = 'Лид #' + currentLeadId;
+  const leadUrl = 'https://' + domain + '/crm/lead/details/' + currentLeadId + '/';
+  banner.style.cursor = 'pointer';
+  banner.onclick = () => {
+    try {
+      if (window.top && window.top !== window.self) {
+        window.top.location.href = leadUrl;
+      } else {
+        window.open(leadUrl, '_blank');
+      }
+    } catch (e) {
+      window.open(leadUrl, '_blank');
+    }
+  };
+  apiOne('crm.lead.get', { id: parseInt(currentLeadId) }).then(lead => {
+    if (lead && lead.TITLE) {
+      titleEl.innerHTML = '<u>Лид #' + currentLeadId + ' — ' + escapeHtml(lead.TITLE) + '</u> <small>(открыть карточку)</small>';
+    } else {
+      titleEl.innerHTML = '<u>Лид #' + currentLeadId + '</u> <small>(открыть карточку)</small>';
+    }
+  }).catch(e => log('⚠️ crm.lead.get: ' + e.message));
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function openLeadCard(entryId) {
+  // ПКМ по ячейке: открываем карточку той сущности, которой принадлежит встреча
+  // (лид ИЛИ сделка), тем же родным способом Битрикса, что и ссылка в модалке.
+  const e = allEntries.find(x => x.id === String(entryId));
+  const isDeal = e && e.entity === 'deal';
+  const path = (isDeal ? '/crm/deal/details/' : '/crm/lead/details/') + entryId + '/';
+  openEntityPath(path);
+}
+if (currentLeadId) showLeadBanner();
+if (currentDealId && !currentLeadId) {
+  // Открыто из сделки через URL — показываем встречу САМОЙ сделки (не перескок на лид).
+  activeEntity = { type: 'deal', id: String(currentDealId) };
+  (async () => {
+    try { if (!DF || !DF.date) await loadDealFields(); await showDealMeeting(currentDealId); }
+    catch (e) { log('⚠️ Старт из сделки: ' + e.message); }
+  })();
+}
+async function reloadAll() {
+  log('↻ Полное обновление (сегменты + отделы + пользователи + лиды)...');
+  await Promise.all([
+    loadSegmentField(true),
+    loadSegmentDepartments(true),
+    loadUsers(true),
+  ]);
+  await loadData(true);
+  fillSegmentFilterSelect();
+  renderGrid();
+  renderAnalytics();
+}
+function clearAllCache() {
+  try {
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('sh_')) keys.push(k);
+    }
+    keys.forEach(k => localStorage.removeItem(k));
+    log('🧹 Очищено ключей кэша: ' + keys.length + ' (' + keys.join(', ') + ')');
+  } catch (e) {
+    log('⚠️ clearAllCache: ' + e.message);
+  }
+  location.reload();
+}
+if (location.origin === 'https://crm.seller24.ru') {
+checkPlacements();
+log('🔧 ' + BUILD_VERSION);
+setView('grid'); // стартуем на Шахматке; прячем Квартал
+// Справочники сегментов/источников — не блокируют, дорисуют по готовности.
+Promise.all([loadSegmentField(), loadSegmentDepartments(), loadLeadSources()]).then(() => {
+  renderGrid();
+  renderAnalytics();
+});
+// Поля сделки нужны ДО первой загрузки данных, чтобы сделки попали в отчёт сразу.
+loadDealFields().then(() => loadData());
+} else { document.getElementById('grid-loader').textContent = 'Тестовая версия: требуется защищённый серверный API.'; }
+</script>
+</body>
+</html>
