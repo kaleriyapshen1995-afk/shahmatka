@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Шахматка встреч</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Палитра Seller24 */
+  --blue-700:#1d4ed8; --blue-600:#2563eb; --blue-500:#3b82f6;
+  --blue-200:#bcd3fb; --blue-100:#e3edfd; --blue-50:#f2f7ff;
+  --ink-900:#16202b; --ink-700:#36424f; --ink-500:#67727e;
+  --line:#e6eaf0; --white:#fff; --bg:#f6f8fb;
+  --violet:#7c3aed; --violet-50:#f3eefe;
+  /* Статусы встреч */
+  --st-assigned:#8a94a3; --st-confirmed:#0ea5a0; --st-done:#16a34a;
+  --st-moved:#d97706; --st-cancel:#dc2626; --st-own:var(--blue-600);
+  --st-giventm:#7c3aed;
+  --radius:14px; --radius-sm:10px;
+  --shadow:0 8px 30px rgba(29,78,216,.08);
+  --shadow-sm:0 2px 10px rgba(29,78,216,.06);
+  /* Navy-палитра дашборда «Декомпозиция ОП» */
+  --navy-900:#14263f; --navy-800:#1c3560; --navy-700:#26467d; --navy-600:#2f5296;
+  --primary:#2f5fd0; --primary-600:#2a55bd;
+  --pill-green-bg:#e7f7ed; --pill-green:#1a9e4b;
+  --pill-red-bg:#fdecec; --pill-red:#e0483d;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink-700);font-size:13px;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,strong,.mgr-cell{font-family:'Manrope','Inter',system-ui,sans-serif}
+
+/* ── Топбар ── */
+.topbar{background:var(--navy-800);border-bottom:none;padding:14px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:10;box-shadow:0 2px 14px rgba(20,38,63,.22)}
+.topbar strong{font-size:18px;font-weight:800;color:#fff;letter-spacing:-.01em}
+.divider{width:1px;height:22px;background:rgba(255,255,255,.18)}
+.tab-group{display:flex;gap:4px;background:rgba(255,255,255,.10);padding:3px;border-radius:11px}
+.tab-btn{padding:6px 15px;border:1px solid transparent;border-radius:8px;background:transparent;font-size:12px;font-weight:600;cursor:pointer;color:rgba(255,255,255,.72);transition:all .15s}
+.tab-btn:hover{color:#fff}
+.tab-btn.active{background:#fff;color:var(--navy-900);box-shadow:var(--shadow-sm)}
+input[type=date]{font-family:'Inter';font-size:12px;padding:7px 10px;border:1px solid transparent;border-radius:9px;height:34px;color:var(--ink-900);background:#fff}
+input[type=date]:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(47,95,208,.3)}
+select{font-family:'Inter'}
+.btn-refresh{padding:7px 14px;border:1px solid transparent;border-radius:9px;background:#fff;font-size:12px;font-weight:600;color:var(--navy-800);cursor:pointer;transition:.15s}
+.btn-refresh:hover{box-shadow:0 2px 10px rgba(20,38,63,.25)}
+.btn-primary{background:var(--primary)!important;color:#fff!important;border-color:var(--primary)!important}
+.btn-primary:hover{background:var(--primary-600)!important}
+.status-bar{font-size:11px;color:rgba(255,255,255,.8);margin-left:auto}
+.status-bar.error{color:#ffb4ac;font-weight:600}.status-bar.loading{color:#bcd3fb}
+
+/* ── Переключатель Шахматка/Отчёт (в тулбаре) ── */
+.view-switch{display:flex;gap:4px;background:rgba(255,255,255,.10);padding:3px;border-radius:11px}
+.vs-btn{padding:6px 15px;border:1px solid transparent;border-radius:8px;background:transparent;font-family:'Manrope';font-size:12px;font-weight:700;color:rgba(255,255,255,.72);cursor:pointer;transition:.15s}
+.vs-btn:hover{color:#fff}
+.vs-btn.active{background:#fff;color:var(--navy-900);box-shadow:var(--shadow-sm)}
+
+/* ── Сетка ── */
+.main{padding:16px 20px}
+.grid-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--line);background:var(--white);box-shadow:var(--shadow-sm)}
+table{border-collapse:collapse;min-width:100%}
+thead th{background:var(--navy-800);font-weight:600;font-size:11px;color:rgba(255,255,255,.82);padding:10px 6px;white-space:nowrap;border-bottom:1px solid rgba(255,255,255,.10);border-right:1px solid rgba(255,255,255,.08);text-align:center;letter-spacing:.02em}
+thead th.mgr-h{text-align:left;min-width:150px;position:sticky;left:0;z-index:3;background:var(--navy-800);font-family:'Manrope';font-weight:700;color:#fff}
+td.mgr-cell{background:var(--white);font-size:12px;font-weight:600;color:var(--ink-900);padding:9px 14px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);white-space:nowrap;position:sticky;left:0;z-index:1;min-width:150px}
+tbody tr:hover td.mgr-cell{background:var(--blue-50)}
+td.slot{width:82px;min-width:82px;height:46px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);vertical-align:middle;text-align:center;cursor:pointer;transition:background .12s}
+td.slot.empty:hover{background:var(--blue-50)}
+td.slot.current-lead-slot{background:var(--blue-100)}
+.cell{font-size:10px;font-weight:600;padding:3px 7px;border-radius:6px;display:inline-block;max-width:76px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;line-height:1.6;box-shadow:var(--shadow-sm)}
+.s-assigned{background:var(--st-assigned)}
+.s-confirmed{background:var(--st-confirmed)}
+.s-done{background:var(--st-done)}
+.s-moved{background:var(--st-moved)}
+.s-cancel{background:var(--st-cancel)}
+.s-own{background:var(--st-own)}
+.s-giventm{background:var(--st-giventm)}
+
+/* ── Легенда ── */
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin:14px 2px}
+.leg{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--ink-500);font-weight:500}
+.leg-dot{width:11px;height:11px;border-radius:3px;flex-shrink:0}
+
+/* ── Аналитика ── */
+.section-title{font-family:'Manrope';font-size:18px;font-weight:800;color:var(--navy-900);margin-bottom:10px;margin-top:22px;display:flex;align-items:center;gap:8px}
+.analytics{background:var(--white);border-radius:var(--radius);border:1px solid var(--line);overflow:hidden;box-shadow:var(--shadow-sm)}
+.an-scroll{overflow-x:auto}
+.an-table{width:100%;border-collapse:collapse}
+.an-table th{background:var(--navy-800);padding:10px 14px;text-align:left;border-bottom:1px solid rgba(255,255,255,.10);font-weight:600;font-size:11px;color:rgba(255,255,255,.85);white-space:nowrap;letter-spacing:.02em}
+.an-table th.right{text-align:right}
+.an-table td{padding:10px 14px;border-bottom:1px solid var(--line);font-size:12px;color:var(--ink-700)}
+.an-table td.right{text-align:right}
+.an-table tr:last-child td{border-bottom:none}
+.an-table tr:hover td{background:var(--blue-50)}
+.an-table .total-row td{font-weight:700;color:var(--ink-900);background:var(--blue-50);border-top:2px solid var(--line)}
+/* ── Транспонированный отчёт: строки = показатели, колонки = менеджеры ── */
+.rep-t th:first-child,.rep-t td:first-child{position:sticky;left:0;z-index:2;text-align:left;min-width:230px;background:var(--white);font-weight:600;color:var(--ink-900)}
+.rep-t thead th:first-child{background:var(--navy-800);color:#fff}
+.rep-t th.right,.rep-t td.right{text-align:right;min-width:96px}
+.rep-t td small{color:var(--ink-500);font-weight:600}
+.rep-t tr.r-total td{background:var(--blue-50);font-weight:800;color:var(--ink-900)}
+.rep-t tr.r-total td:first-child{background:var(--blue-50)}
+.rep-t tr.r-done td{background:#f4fbf5;font-weight:700}
+.rep-t tr.r-done td:first-child{background:#f4fbf5}
+.rep-t td.gtotal{background:var(--blue-50);font-weight:800;color:var(--ink-900);border-left:2px solid var(--line)}
+.rep-t th.gtotal{background:var(--navy-800);color:#fff;font-weight:800;border-left:2px solid rgba(255,255,255,.14)}
+/* Секции-подзаголовки внутри отчёта */
+.rep-t tr.sec-row td{background:var(--navy-700);color:#fff;font-family:'Manrope';font-weight:700;font-size:11px;letter-spacing:.04em;text-transform:uppercase;padding:7px 14px}
+.rep-t tr.sec-row td:first-child{background:var(--navy-700);color:#fff;position:static}
+/* ── Развёрнутый (широкий) отчёт: группы в строках, показатели в столбцах ── */
+.rep-wide th.grp-h{position:sticky;left:0;z-index:3;background:var(--navy-800);color:#fff;text-align:left;min-width:170px;vertical-align:bottom}
+.rep-wide th.sec-h{background:var(--navy-700);color:#fff;font-family:'Manrope';font-weight:700;font-size:10px;letter-spacing:.04em;text-transform:uppercase;text-align:center;border-left:2px solid rgba(255,255,255,.16)}
+.rep-wide th.col-h{background:var(--navy-800);color:rgba(255,255,255,.9);font-weight:600;font-size:10.5px;white-space:normal;min-width:88px;max-width:110px;vertical-align:bottom;line-height:1.25}
+.rep-wide td.grp-c{position:sticky;left:0;z-index:2;background:var(--white);text-align:left;min-width:170px;font-weight:600;color:var(--ink-900)}
+.rep-wide tbody tr:hover td{background:var(--blue-50)}
+.rep-wide tbody tr:hover td.grp-c{background:var(--blue-50)}
+.rep-wide tr.r-total td{background:var(--blue-50);font-weight:800;color:var(--ink-900)}
+.rep-wide tr.r-total td.grp-c{background:var(--blue-50)}
+.rep-wide td.r-done{background:#f7fcf8}
+/* Стрелки динамики (сравнение периодов) */
+.dlt{font-weight:700;font-size:11px;margin-left:4px}
+.dlt-up{color:var(--st-done)}.dlt-down{color:var(--st-cancel)}.dlt-flat{color:var(--ink-500)}
+/* Качество источника (блок под воронкой) */
+.srcq{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-4px 2px 14px}
+.srcq-lbl{font-size:12px;font-weight:700;color:var(--ink-700)}
+.srcq-card{font-size:12px;color:var(--ink-700);background:#fff;border:1px solid var(--line);border-radius:9px;padding:6px 12px;box-shadow:var(--shadow-sm)}
+.srcq-card b{color:var(--ink-900)}
+/* ── Декомпозиция + Планы ── */
+.plans-head{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+.pl-lbl{display:block;font-size:11px;font-weight:600;color:var(--ink-500);margin-bottom:4px;text-transform:uppercase;letter-spacing:.02em}
+.plans-head select,.plans-head input{padding:8px 11px;border:1px solid var(--line);border-radius:9px;height:38px;font-size:13px;color:var(--ink-700);background:#fff}
+.plans-head .btn-save{height:38px}
+.plans-note{font-size:12px;color:var(--ink-500);margin-bottom:12px;max-width:920px}
+.plan-cell{width:96px;padding:6px 9px;border:1px solid var(--line);border-radius:7px;text-align:right;font-size:13px;color:var(--ink-900)}
+.plan-cell:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(47,95,208,.18)}
+.rep-t td.decd{min-width:60px;text-align:right}
+.dec-plan td{color:var(--ink-500)}
+.dec-dev-neg{color:var(--st-cancel);background:#fdf0f0!important}
+.dec-dev-pos{color:var(--st-done);background:#eefaf0!important}
+.dec-cr{font-weight:700}
+.rep-t td.future{color:#c7ccd4}
+/* Подсветка аномальных строк (старый отчёт) */
+.an-table tr.row-bad td{background:#fdf0f0}
+.an-table tr.row-bad:hover td{background:#fbe6e6}
+.an-table tr.row-good td{background:#eefaf0}
+.an-table tr.row-good:hover td{background:#e2f5e6}
+/* Сводка-воронка */
+.funnel{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.fn-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px;min-width:150px;box-shadow:var(--shadow-sm)}
+.fn-card.ok{border-color:#bbe8c6;background:#f4fbf5}
+.fn-card.bad{border-color:#f3c4c4;background:#fdf5f5}
+.fn-card.warn{border-color:#f4dcb0;background:#fffaf1}
+.fn-num{font-family:'Manrope';font-size:24px;font-weight:800;color:var(--ink-900);line-height:1.1}
+.fn-pct{font-size:15px;font-weight:700;color:var(--ink-500)}
+.fn-card.ok .fn-pct{color:var(--st-done)}
+.fn-card.bad .fn-pct{color:var(--st-cancel)}
+.fn-card.warn .fn-pct{color:var(--st-moved)}
+.fn-lbl{font-size:12px;color:var(--ink-500);margin-top:4px;font-weight:500}
+.fn-arrow{display:flex;align-items:center;color:var(--ink-500);font-size:20px;font-weight:700}
+/* Переключатель разреза отчёта */
+.breakdown-switch{display:flex;align-items:center;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.bd-lbl{font-size:12px;color:var(--ink-500);font-weight:600;margin-right:4px}
+.bd-btn{padding:6px 14px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:12px;font-weight:600;color:var(--ink-700);cursor:pointer;transition:.15s}
+.bd-btn:hover{border-color:var(--blue-500);color:var(--blue-700)}
+.bd-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.cr-good{color:var(--st-done);font-weight:700}
+.cr-mid{color:var(--st-moved);font-weight:700}
+.cr-low{color:var(--st-cancel);font-weight:700}
+
+/* ── Баннер лида ── */
+#lead-banner{display:none;background:var(--blue-50);border-bottom:1px solid var(--blue-200);padding:10px 20px;font-size:12px;font-weight:500;color:var(--blue-700)}
+
+/* ── Модалка ── */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(22,32,43,.45);z-index:100;align-items:flex-start;justify-content:center;padding:40px 12px;overflow-y:auto;backdrop-filter:blur(2px)}
+.modal-bg.open{display:flex}
+.modal{background:var(--white);border-radius:var(--radius);padding:24px;width:380px;max-width:95vw;box-shadow:0 20px 60px rgba(22,32,43,.25);max-height:calc(100vh - 80px);overflow-y:auto;margin:auto}
+.modal h3{font-family:'Manrope';font-size:18px;font-weight:800;color:var(--ink-900);margin-bottom:16px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:11px;font-weight:600;color:var(--ink-500);margin-bottom:5px;letter-spacing:.02em;text-transform:uppercase}
+.field select,.field input{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;font-size:13px;height:38px;color:var(--ink-700);background:#fff;transition:.15s}
+.field select:focus,.field input:focus{outline:none;border-color:var(--blue-500);box-shadow:0 0 0 3px var(--blue-100)}
+.modal-btns{display:flex;gap:8px;margin-top:18px;justify-content:flex-end;position:sticky;bottom:-24px;background:var(--white);padding:14px 0 4px;border-top:1px solid var(--line)}
+.btn-save{background:var(--primary);color:#fff;border:none;padding:10px 22px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;transition:.15s}
+.btn-save:hover{background:var(--primary-600);box-shadow:var(--shadow)}
+.btn-save:disabled{background:var(--ink-500);cursor:not-allowed}
+.btn-cancel-m{background:#fff;color:var(--ink-700);border:1px solid var(--line);padding:10px 18px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer}
+.btn-cancel-m:hover{border-color:var(--blue-500);color:var(--blue-700)}
+.btn-del{background:#fff;color:var(--st-cancel);border:1px solid #f3c4c4;padding:10px 18px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer}
+.btn-del:hover{background:#fef2f2}
+
+/* ── Debug ── */
+.debug-box{margin-top:14px;background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:12px 16px;font-size:11px;color:var(--ink-500);line-height:1.9;display:none;font-family:'Inter'}
+.loader{text-align:center;padding:44px;color:var(--ink-500)}
+</style>
+
+<style id="premium-style">
+:root{--blue-700:#4338ca;--blue-600:#6366f1;--blue-500:#818cf8;--blue-200:#c7d2fe;--blue-100:#e0e7ff;--blue-50:#f5f5ff;--ink-900:#202124;--ink-700:#41434b;--ink-500:#777983;--line:#e7e7ed;--white:#fff;--bg:#f5f5f7;--primary:#6366f1;--primary-600:#4f46e5;--navy-900:#202124;--navy-800:#f5f5f7;--navy-700:#e0e7ff;--navy-600:#6366f1;--radius:10px;--radius-sm:7px;--shadow:none;--shadow-sm:none;--st-assigned:#6366f1;--st-confirmed:#2563eb;--st-done:#15803d;--st-moved:#b45309;--st-cancel:#dc2626;--st-own:#475569;--st-giventm:#64748b}
+body{--side:196px;background:var(--white)}body.premium-collapsed{--side:56px}body.premium-dark{--white:#19191f;--bg:#23232b;--line:#363640;--ink-900:#f3f3f7;--ink-700:#dedee7;--ink-500:#a6a6b4;--navy-900:#f3f3f7;--navy-800:#25252e;--blue-50:#29283e;--blue-100:#34335b;color-scheme:dark}
+h1,h2,h3,h4,strong,.mgr-cell,.vs-btn,.section-title,.modal h3{font-family:Inter,system-ui,sans-serif!important}
+.premium-side{position:fixed;inset:0 auto 0 0;width:var(--side);background:var(--bg);border-right:1px solid var(--line);padding:18px 10px;z-index:20;overflow:hidden}.premium-logo{font-size:25px;font-weight:800;letter-spacing:-1.5px;color:var(--ink-900);margin:0 7px 28px}.premium-side small{font-size:10px;letter-spacing:1px;color:var(--ink-500);margin:0 8px}.premium-workspace{margin-left:var(--side);min-width:0}.premium-side .view-switch{display:flex;flex-direction:column;gap:4px;background:none;padding:10px 0 20px}.premium-side .vs-btn,.premium-control{display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:11px 9px;border:0;border-radius:7px;background:transparent;color:var(--ink-700);font:500 12px Inter, sans-serif;cursor:pointer;white-space:nowrap}.premium-side .vs-btn.active{background:var(--blue-100);color:var(--primary)}.premium-side i{font-style:normal;font-size:18px}.premium-control:hover,.premium-side .vs-btn:hover{background:var(--blue-50);color:var(--primary)}.premium-collapsed .premium-side span,.premium-collapsed .premium-side small{display:none}
+.topbar{background:var(--white);border-bottom:1px solid var(--line);padding:18px 20px;gap:8px;box-shadow:none}.topbar strong{flex-basis:100%;font-size:23px;font-weight:650;color:var(--ink-900);letter-spacing:-.7px;margin-bottom:8px}.topbar .divider{display:none}.tab-group{background:var(--bg);border:1px solid var(--line);border-radius:8px}.tab-btn{color:var(--ink-500);font-weight:500}.tab-btn:hover{color:var(--primary)}.tab-btn.active{background:var(--white);color:var(--primary);border-color:var(--line)}.btn-refresh,input[type=date],select{background:var(--white);color:var(--ink-700);border:1px solid var(--line)}.status-bar{color:var(--ink-500)}.status-bar.error{color:#dc2626}.status-bar.loading{color:var(--primary)}
+.grid-wrap{max-height:70vh;overflow:auto}.grid-wrap table{border-collapse:separate;border-spacing:0}thead th,.an-table th,.rep-t thead th:first-child,thead th.mgr-h{background:var(--bg);color:var(--ink-700);border-color:var(--line)}#grid thead th{position:sticky;top:0;z-index:2}#grid thead th.mgr-h{left:0;z-index:4;min-width:190px}td.mgr-cell{min-width:190px;padding:8px 10px}.premium-person{display:flex;align-items:center;gap:9px}.premium-avatar{width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0}.premium-initials{display:grid;place-items:center;background:#e0e7ff;color:#4338ca;font-weight:600;font-size:11px}td.slot{height:64px;min-width:106px;width:106px;padding:4px}.cell{display:block;max-width:145px;white-space:normal;overflow-wrap:anywhere;text-align:left;padding:7px;border-radius:5px;border-left:3px solid currentColor;line-height:1.4;font-weight:500}.s-assigned{background:#eef2ff;color:#4338ca}.s-confirmed{background:#eff6ff;color:#1d4ed8}.s-done{background:#f0fdf4;color:#15803d}.s-moved{background:#fffbeb;color:#92400e}.s-cancel{background:#fef2f2;color:#b91c1c}.s-own{background:#f1f5f9;color:#475569}.s-giventm{background:#f1f5f9;color:#475569}.modal-bg{justify-content:flex-end;align-items:stretch;padding:0;backdrop-filter:none}.modal{width:440px;max-width:100%;height:100%;max-height:100%;margin:0;border-radius:12px 0 0 12px;padding:24px;box-shadow:-12px 0 40px #0002}.modal-btns{bottom:-24px}.modal input,.modal select{background:var(--white);color:var(--ink-900)}.section-title{font-weight:650}.premium-dark input,.premium-dark select{background:var(--white);color:var(--ink-900)}
+@media(max-width:700px){body{--side:56px}.premium-side span,.premium-side small{display:none}.topbar,.main{padding:12px}}
+</style>
+</head>
+<body>
+<aside class="premium-side"><div class="premium-logo">s<span>eller24.</span></div><small>WORKSPACE</small>  <div class="view-switch" id="view-switch">
+    <button class="vs-btn active" id="vs-grid" onclick="setView('grid')"><i>▦</i><span>Шахматка</span></button>
+    <button class="vs-btn" id="vs-report" onclick="setView('report')"><i>▥</i><span>Отчёт</span></button>
+    <button class="vs-btn" id="vs-decomp" onclick="setView('decomp')"><i>◎</i><span>Декомпозиция</span></button>
+  </div><button class="premium-control" onclick="document.body.classList.toggle('premium-collapsed')">☰ <span>Свернуть</span></button><button class="premium-control" onclick="premiumTheme()">◐ <span>Тема</span></button></aside>
+<div class="premium-workspace">
+
+<div id="lead-banner">
+  📎 Назначение встречи для лида: <strong id="lead-banner-title"></strong>
+  <a href="javascript:void(0)" onclick="clearLead()" style="margin-left:12px;color:#888;font-size:11px">✕ убрать</a>
+</div>
+
+<div id="placement-banner" style="display:none;background:#FFF8E1;border-bottom:1px solid #F0DDA0;padding:8px 16px;font-size:12px;color:#8a6d00">
+  ⚙️ Вкладка «Шахматка» ещё не привязана к карточке лида/сделки.
+  <a href="javascript:void(0)" onclick="void(0)" style="margin-left:8px;color:#185FA5;font-weight:600">Привязать сейчас</a>
+  <span id="placement-status" style="margin-left:8px"></span>
+</div>
+
+<div style="padding:9px 20px;background:#eef2ff;color:#4338ca;font-size:12px">Демонстрационная версия · без подключения к CRM</div>
+<div class="topbar">
+  <strong id="premium-title">Шахматка встреч</strong>
+
+  <div class="divider"></div>
+
+
+
+  <div class="divider"></div>
+
+  <div class="tab-group" id="period-tabs">
+    <button class="tab-btn active" data-period="day" onclick="setPeriod('day',this)">День</button>
+    <button class="tab-btn" data-period="week" onclick="setPeriod('week',this)">Неделя</button>
+    <button class="tab-btn" data-period="month" onclick="setPeriod('month',this)">Месяц</button>
+    <button class="tab-btn" data-period="quarter" onclick="setPeriod('quarter',this)">Квартал</button>
+    <button class="tab-btn" data-period="range" onclick="setPeriod('range',this)">Диапазон</button>
+  </div>
+
+  <input type="date" id="date-pick" onchange="onDateChange()">
+
+  <div id="range-inputs" style="display:none;gap:6px;align-items:center">
+    <input type="date" id="date-from" onchange="onRangeChange()">
+    <span style="font-size:12px;color:#888">—</span>
+    <input type="date" id="date-to" onchange="onRangeChange()">
+  </div>
+
+  <div class="divider"></div>
+
+  <select id="mgr-filter" onchange="renderGrid();renderAnalytics();if(currentView==='decomp')renderDecomp()" style="font-size:12px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;height:34px;max-width:170px;color:var(--ink-700)">
+    <option value="">Все менеджеры</option>
+  </select>
+
+  <select id="segment-filter" onchange="onSegmentFilterChange()" style="font-size:12px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;height:34px;max-width:210px;color:var(--ink-700)">
+    <option value="">Все сегменты</option>
+  </select>
+
+  <input id="search" placeholder="Поиск клиента" oninput="renderGrid()"><select id="status-filter" onchange="renderGrid()"><option value="">Все статусы</option></select><select id="tm-filter" onchange="renderGrid()"><option value="">Все ТМ</option></select><button class="btn-refresh btn-primary" onclick="newMeeting()">＋ Встреча</button>
+  <button class="btn-refresh" onclick="resetDemo()" title="Полностью очистить локальный кэш и перезагрузить страницу">Сбросить демо</button>
+  <button class="btn-refresh btn-primary" id="btn-bind" disabled style="display:none" onclick="void(0)">📎 Привязать к лидам/сделкам</button>
+  <span class="status-bar" id="status">Инициализация...</span>
+</div>
+
+<div class="main">
+  <!-- ═══ ВКЛАДКА: ШАХМАТКА ═══ -->
+  <div id="view-grid">
+    <div class="grid-wrap">
+      <div id="grid-loader" class="loader">Загружаем данные из Б24...</div>
+      <table id="grid" style="display:none"></table>
+    </div>
+
+    <div class="legend">
+      <div class="leg"><div class="leg-dot" style="background:var(--st-assigned)"></div>Назначена (ТМ)</div>
+      <div class="leg"><div class="leg-dot" style="background:var(--st-own)"></div>Своя</div>
+      <div class="leg"><div class="leg-dot" style="background:var(--st-confirmed)"></div>Подтверждена</div>
+      <div class="leg"><div class="leg-dot" style="background:var(--st-done)"></div>Проведена</div>
+      <div class="leg"><div class="leg-dot" style="background:var(--st-moved)"></div>Перенесена</div>
+      <div class="leg"><div class="leg-dot" style="background:var(--st-cancel)"></div>Отмена</div>
+      <div class="leg"><div class="leg-dot" style="background:var(--st-giventm)"></div>Отдано в ТМ</div>
+    </div>
+  </div>
+
+  <!-- ═══ ВКЛАДКА: ОТЧЁТ ═══ -->
+<div id="view-report" style="display:none"><div class="section-title">Аналитика по менеджерам</div><div id="demo-report" class="analytics"></div></div><div id="view-decomp" style="display:none"><div class="section-title">Декомпозиция ОП</div><p id="demo-decomp"></p><p style="margin:20px 0">Целевой CR, % <input id="demo-cr" type="number" min="0" max="100" value="70" oninput="calcPlan()"> Рабочих дней <input id="demo-days" type="number" min="1" max="31" value="22" oninput="calcPlan()"></p><strong id="demo-plan"></strong><p style="margin-top:12px">Демонстрационный расчёт по встречам, без сделок CRM.</p></div></div></div><div class="modal-bg" id="demo-editor"><div class="modal"><form id="demo-form"></form></div></div><style>.demo-add{border:0;background:transparent;color:var(--ink-500);cursor:pointer;width:100%;opacity:.35}.demo-add:hover{opacity:1}.modal label{display:block;margin:12px 0}.modal label input,.modal label select{display:block;width:100%;padding:9px;margin-top:5px;border:1px solid var(--line);border-radius:7px}.topbar #search{padding:8px;border:1px solid var(--line);border-radius:7px;background:var(--white);color:var(--ink-900)}#demo-decomp input{width:75px}</style><script>
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const names=['Анна Морозова','Мария Волкова','Александр Ким','Екатерина Орлова','Дмитрий Соколов','Ольга Иванова'];
+const statuses={assigned:'Назначена',confirmed:'Подтверждена',done:'Проведена',moved:'Перенесена',cancel:'Отмена',given_tm:'Отдано в ТМ'};
+const css={assigned:'s-assigned',confirmed:'s-confirmed',done:'s-done',moved:'s-moved',cancel:'s-cancel',given_tm:'s-giventm'};
+const today='2026-12-23';let period='day',currentView='grid',editing=null;
+const seed=[['ООО Альфа',0,'09:00','done','A','ТМ','Ирина'],['Market Pro',0,'11:00','confirmed','B','Своя',''],['ИП Смирнов',1,'10:00','assigned','B','ТМ','Ирина'],['Seller Group',1,'13:00','moved','C','ТМ','Павел'],['ООО Вектор',2,'09:00','cancel','A','Своя',''],['Wild Market',2,'12:00','confirmed','C','ТМ','Павел'],['ООО Старт',3,'10:00','done','D','ТМ','Ирина'],['Prime Seller',4,'11:00','assigned','B','Своя',''],['ИП Котова',5,'14:00','given_tm','C','ТМ','Павел']].map((x,i)=>({id:i,name:x[0],mgr:x[1],time:x[2],status:x[3],seg:x[4],source:x[5],tm:x[6],date:today}));let entries=structuredClone(seed);
+const opt=(v,l)=>`<option value="${esc(v)}">${esc(l)}</option>`;const add=(d,n)=>{let x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
+function dates(){let d=$('date-pick').value||today,n=1;if(period==='week'){let w=new Date(d+'T12:00:00Z').getUTCDay();d=add(d,-((w+6)%7));n=7}if(period==='month'){d=d.slice(0,7)+'-01';n=new Date(+d.slice(0,4),+d.slice(5,7),0).getDate()}if(period==='quarter'){d=d.slice(0,4)+'-'+String(Math.floor((+d.slice(5,7)-1)/3)*3+1).padStart(2,'0')+'-01';let end=new Date(d+'T12:00:00Z');end.setUTCMonth(end.getUTCMonth()+3);n=Math.round((end-new Date(d+'T12:00:00Z'))/86400000)}if(period==='range'){d=$('date-from').value||today;n=Math.max(1,Math.min(366,Math.round((new Date($('date-to').value||d)-new Date(d))/86400000)+1))}return Array.from({length:n},(_,i)=>add(d,i))}
+function filtered(){let ds=dates();return entries.filter(e=>ds.includes(e.date)&&(!$('mgr-filter').value||e.mgr==$('mgr-filter').value)&&(!$('segment-filter').value||e.seg==$('segment-filter').value)&&(!$('status-filter').value||e.status==$('status-filter').value)&&(!$('tm-filter').value||e.tm==$('tm-filter').value)&&e.name.toLowerCase().includes($('search').value.toLowerCase()))}
+function renderGrid(){let ds=dates(),data=filtered(),cols=period==='day'?Array.from({length:13},(_,i)=>({date:ds[0],time:String(i+9).padStart(2,'0')+':00'})):ds.map(date=>({date,time:''}));$('grid-loader').style.display='none';$('grid').style.display='table';$('grid').innerHTML='<thead><tr><th class="mgr-h">Менеджер ОП</th>'+cols.map(c=>`<th>${c.time||c.date.slice(8)+'.'+c.date.slice(5,7)}</th>`).join('')+'</tr></thead><tbody>'+names.map((name,i)=>$('mgr-filter').value&&i!=$('mgr-filter').value?'':`<tr><td class="mgr-cell"><div class="premium-person"><span class="premium-avatar premium-initials">${name.split(' ').map(x=>x[0]).join('')}</span>${name}</div></td>`+cols.map(c=>`<td class="slot">${data.filter(e=>e.mgr===i&&e.date===c.date&&(!c.time||e.time.slice(0,2)===c.time.slice(0,2))).map(e=>`<button class="cell ${css[e.status]}" style="border-top:0;border-right:0;border-bottom:0;width:100%;cursor:pointer;margin-bottom:4px" onclick="editMeeting(${e.id})">${esc(e.name)}<br>${e.time} · ${esc(e.seg)} · ${esc(e.source)}<br>${statuses[e.status]}</button>`).join('')}<button class="demo-add" onclick="newMeeting(${i},'${c.date}','${c.time||'09:00'}')">＋</button></td>`).join('')+'</tr>').join('')+'</tbody>';$('status').textContent=data.length+' встреч · Демо';renderAnalytics()}
+function setView(v){currentView=v;['grid','report','decomp'].forEach(x=>{$('view-'+x).style.display=x===v?'':'none';$('vs-'+x).classList.toggle('active',x===v)});$('premium-title').textContent={grid:'Шахматка встреч',report:'Аналитика за период',decomp:'Декомпозиция ОП'}[v];renderGrid()}
+function setPeriod(p,el){period=p;document.querySelectorAll('#period-tabs button').forEach(x=>x.classList.toggle('active',x===el));$('range-inputs').style.display=p==='range'?'flex':'none';renderGrid()}
+function onDateChange(){renderGrid()}function onRangeChange(){renderGrid()}function onSegmentFilterChange(){renderGrid()}
+function renderAnalytics(){let a=filtered();$('demo-report').innerHTML='<table class="an-table"><thead><tr><th>Менеджер</th><th>Назначено / всего</th><th>Проведено</th><th>CR</th></tr></thead><tbody>'+names.map((n,i)=>{let b=a.filter(e=>e.mgr===i),c=b.filter(e=>e.status==='done').length;return `<tr><td>${n}</td><td>${b.length}</td><td>${c}</td><td>${b.length?Math.round(c/b.length*100):0}%</td></tr>`}).join('')+'</tbody></table>';$('demo-decomp').textContent='Встреч за период: '+a.length+' · Проведено: '+a.filter(e=>e.status==='done').length;calcPlan()}
+function calcPlan(){let n=filtered().length,cr=+$('demo-cr').value||0,days=Math.max(1,+$('demo-days').value||1);$('demo-plan').textContent='План проведённых: '+Math.ceil(n*cr/100)+' · В день: '+(n*cr/100/days).toFixed(1)}
+function premiumTheme(){document.body.classList.toggle('premium-dark')}
+function newMeeting(m=0,date=$('date-pick').value,time='09:00'){showEditor({id:null,mgr:m,date,time,name:'',status:'assigned',seg:'A',source:'ТМ',tm:'Ирина'})}function editMeeting(id){showEditor(entries.find(e=>e.id===id))}
+function showEditor(e){editing={...e};$('demo-editor').classList.add('open');$('demo-form').innerHTML=`<h3>${e.id===null?'Новая встреча':'Редактировать встречу'}</h3><label>Клиент / Компания<input name="name" required value="${esc(e.name)}"></label><label>Менеджер ОП<select name="mgr">${names.map((n,i)=>opt(i,n)).join('')}</select></label><label>Дата встречи<input type="date" name="date" required value="${e.date}"></label><label>Время<input type="time" name="time" required value="${e.time}"></label><label>Сегмент<select name="seg">${['A','B','C','D'].map(x=>opt(x,x)).join('')}</select></label><label>Статус<select name="status">${Object.entries(statuses).map(([v,l])=>opt(v,l)).join('')}</select></label><label>Источник<select name="source">${['ТМ','Своя'].map(x=>opt(x,x)).join('')}</select></label><label>Телемаркетолог<select name="tm">${['','Ирина','Павел'].map(x=>opt(x,x||'Не указан')).join('')}</select></label><div class="modal-btns"><button type="button" class="btn-refresh" onclick="closeEditor()">Отмена</button>${e.id!==null?'<button type="button" class="btn-refresh" onclick="removeMeeting()">Удалить</button>':''}<button class="btn-refresh btn-primary">Сохранить</button></div>`;for(let k of ['mgr','seg','status','source','tm'])$('demo-form').elements[k].value=e[k]}
+function closeEditor(){$('demo-editor').classList.remove('open')}function removeMeeting(){entries=entries.filter(e=>e.id!==editing.id);closeEditor();renderGrid()}function resetDemo(){entries=structuredClone(seed);renderGrid()}
+$('demo-form').onsubmit=e=>{e.preventDefault();let x=Object.fromEntries(new FormData(e.target));x.mgr=+x.mgr;x.id=editing.id??Date.now();entries=entries.filter(v=>v.id!==x.id);entries.push(x);closeEditor();renderGrid()};
+$('date-pick').value=today;$('date-from').value=today;$('date-to').value=add(today,7);$('mgr-filter').innerHTML+=names.map((n,i)=>opt(i,n)).join('');$('segment-filter').innerHTML+=['A','B','C','D'].map(x=>opt(x,x)).join('');$('status-filter').innerHTML+=Object.entries(statuses).map(([v,l])=>opt(v,l)).join('');$('tm-filter').innerHTML+=['Ирина','Павел'].map(x=>opt(x,x)).join('');setView('grid');
+</script></body></html>
