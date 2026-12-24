@@ -268,6 +268,7 @@ body[data-s24-view="decomp"] .main{background:var(--bg);min-height:75vh}
 @media(max-width:680px){#view-decomp .dec-inputs,#view-decomp .dec-targets{grid-template-columns:repeat(2,minmax(0,1fr))}#view-decomp .s24-kpi-val{font-size:24px}#view-decomp .dec-dashboard-panel{padding:12px}#view-decomp .dec-manager-panel{padding:0}}
 </style>
 
+<style id="meeting-logic-v138">.cell.s-overdue,.s24-pill.s-overdue{background:#fff1df!important;color:#934d12!important;border-left-color:#d97706!important}.cell.s-unknown,.s24-pill.s-unknown{background:#e5e7eb!important;color:#475569!important;border-left-color:#94a3b8!important}body.premium-dark .cell.s-overdue,body.premium-dark .s24-pill.s-overdue{background:#4b3423!important;color:#facc92!important}body.premium-dark .cell.s-unknown,body.premium-dark .s24-pill.s-unknown{background:#383d48!important;color:#d5d9e3!important}</style>
 <!-- Embedded Manrope font: Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -392,7 +393,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <div id="range-inputs" style="display:none;gap:6px;align-items:center"><input type="date" id="date-from" aria-label="Начало периода" onchange="onRangeChange()"><span>—</span><input type="date" id="date-to" aria-label="Конец периода" onchange="onRangeChange()"></div>
    </div>
    <div class="s24-tools">
-    <details class="s24-filterbox" id="s24-filterbox"><summary>☷ Фильтр данных <span id="s24-filter-count"></span></summary><div class="s24-filterpanel"><label>Менеджеры<select id="mgr-filter" onchange="premiumFiltersChanged()"><option value="">Все менеджеры</option></select></label><label>Сегменты<select id="segment-filter" onchange="onSegmentFilterChange()"><option value="">Все сегменты</option></select></label><label data-entry-filter>Статусы<select id="s24-status-filter" onchange="premiumFiltersChanged()"><option value="">Все статусы</option><option value="assigned">Назначена</option><option value="confirmed">Подтверждена</option><option value="done">Проведена</option><option value="moved">Перенесена</option><option value="cancel">Отмена</option><option value="given_tm">Отдано в ТМ</option></select></label><label data-entry-filter>ТМ<select id="s24-tm-filter" onchange="premiumFiltersChanged()"><option value="">Все ТМ</option></select></label><button class="s24-filter-reset" onclick="resetPremiumFilters()">Сбросить фильтры</button></div></details>
+    <details class="s24-filterbox" id="s24-filterbox"><summary>☷ Фильтр данных <span id="s24-filter-count"></span></summary><div class="s24-filterpanel"><label>Менеджеры<select id="mgr-filter" onchange="premiumFiltersChanged()"><option value="">Все менеджеры</option></select></label><label>Сегменты<select id="segment-filter" onchange="onSegmentFilterChange()"><option value="">Все сегменты</option></select></label><label data-entry-filter>Статусы<select id="s24-status-filter" onchange="premiumFiltersChanged()"><option value="">Все статусы</option><option value="assigned">Назначена</option><option value="confirmed">Подтверждена</option><option value="done">Проведена</option><option value="moved">Перенесена</option><option value="cancel">Отмена</option><option value="given_tm">Отдано в ТМ</option><option value="overdue">Просрочена (любой открытый статус)</option><option value="unknown">Не определён</option></select></label><label data-entry-filter>ТМ<select id="s24-tm-filter" onchange="premiumFiltersChanged()"><option value="">Все ТМ</option></select></label><button class="s24-filter-reset" onclick="resetPremiumFilters()">Сбросить фильтры</button></div></details>
     <label class="s24-search" id="s24-search-box"><span aria-hidden="true">⌕</span><input id="s24-search" type="search" placeholder="Найти клиента…" aria-label="Поиск по названию клиента или ID" oninput="premiumSearchChanged()"></label>
     <button class="btn-refresh s24-refresh" onclick="clearAllCache()" title="Очистить кэш текущей вкладки и обновить данные">Кэш</button><button hidden disabled style="display:none" class="btn-refresh btn-primary" id="btn-bind" onclick="registerPlacements()">Привязать к лидам/сделкам</button>
    </div>
@@ -412,7 +413,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div class="leg"><div class="leg-dot" style="background:var(--st-confirmed)"></div>Подтверждена</div>
       <div class="leg"><div class="leg-dot" style="background:var(--st-done)"></div>Проведена</div>
       <div class="leg"><div class="leg-dot" style="background:var(--st-moved)"></div>Перенесена</div>
-      <div class="leg"><div class="leg-dot" style="background:var(--st-cancel)"></div>Отмена</div>
+      <div class="leg"><div class="leg-dot" style="background:var(--st-cancel)"></div>Отмена</div><div class="leg"><div class="leg-dot" style="background:#b45309"></div>Просрочена · требует обработки</div>
       <div class="leg"><div class="leg-dot" style="background:var(--st-giventm)"></div>Отдано в ТМ</div>
     </div>
   </div>
@@ -428,7 +429,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <button class="bd-btn"        data-bd="source"  onclick="setBreakdown('source',this)">По источнику лида</button>
       <button class="bd-btn"        data-bd="tm"      onclick="setBreakdown('tm',this)">По ТМ</button>
     </div>
-    <div id="funnel-summary"></div>
+    <div class="s24-decomp-note" style="margin-bottom:10px">Учёт по текущей дате встречи. История повторных назначений и переносов между периодами пока не восстановлена.</div><div id="funnel-summary"></div>
     <div class="analytics"><div class="an-scroll" id="analytics-table">
       <div style="text-align:center;color:#aaa;padding:16px">Загрузка...</div>
     </div></div>
@@ -527,6 +528,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <option value="moved">Перенесена</option>
         <option value="cancel">Отмена</option>
         <option value="given_tm">Отдано в ТМ</option>
+        <option value="unknown" disabled>Статус не определён</option>
       </select>
     </div>
     <div id="lead-id-info" style="display:none;font-size:12px;color:var(--blue-700);padding:6px 0">
@@ -1108,7 +1110,8 @@ async function loadEntriesImpl(from,to,force=false){
   const [items,deals]=await Promise.all([apiAll('crm.lead.list',{filter:{['>='+F.date]:from+'T00:00:00',['<='+F.date]:to+'T23:59:59'},select:SELECT,order:{[F.date]:'ASC'}}),loadDealEntries(from,to)]);
   const leads=items.filter(it=>{const d=String(it[F.date]||'').slice(0,10);return d>=from&&d<=to;}).map(mapLead);
   const converted=new Set(deals.map(d=>d.leadId).filter(Boolean));
-  const result=[...leads.filter(l=>!l.converted&&!converted.has(l.id)),...deals];
+  const combined=[...leads.filter(l=>!l.converted&&!converted.has(l.id)),...deals];
+  const result=[...new Map(combined.map(e=>[e.entity+':'+e.id,e])).values()];
   cacheSet(key,result);return result;
 }
 async function loadDealEntries(from,to){
@@ -1122,35 +1125,13 @@ function mapLead(item) {
   const hh   = parseInt(dt.slice(11, 13));
   const slot = (isNaN(hh) ? 9 : hh) + ':00';        // час-корзина для сетки
   const time = dt.length >= 16 ? dt.slice(11, 16) : slot;  // точное время HH:MM (с минутами)
-  // Текущий статус берём ИЗ ЖУРНАЛА (F.journal) — это надёжный источник,
-  // т.к. поле статуса F.status в лидах может отсутствовать/не записываться.
-  // Последняя запись журнала = текущий статус. Фолбэк — поле статуса и STATUS_ID.
-  const jseq = parseJournal(item[F.journal]);
-  let statusKey;
-  if (jseq.length) {
-    statusKey = jseq[jseq.length - 1];
-  } else {
-    const rawStatus = item[F.status];
-    const statusArr = Array.isArray(rawStatus)
-      ? rawStatus.map(String)
-      : (rawStatus ? [String(rawStatus)] : []);
-    statusKey = 'assigned';
-    if      (statusArr.includes(STATUS_IDS.done))                      statusKey = 'done';
-    else if (statusArr.includes(STATUS_IDS.moved))                     statusKey = 'moved';
-    else if (STATUS_IDS.given_tm && statusArr.includes(STATUS_IDS.given_tm)) statusKey = 'given_tm';
-    else if (statusArr.includes(STATUS_IDS.confirmed))                 statusKey = 'confirmed';
-    else if (statusArr.includes(STATUS_IDS.assigned))                  statusKey = 'assigned';
-    else if (item.STATUS_ID === 'WON')                                 statusKey = 'done';
-    else if (item.STATUS_ID === 'JUNK')                                statusKey = 'cancel';
-  }
-  // ── Авто-отмена по логам/времени ──
-  // Если встреча в прошлом и всё ещё "Назначена" (не подтверждена, статус не менялся) —
-  // считаем её отменённой автоматически. Подтверждённые/перенесённые/проведённые не трогаем.
-  let autoCancel = false;
-  if (statusKey === 'assigned' && dt) {
-    const t = new Date(dt).getTime();
-    if (!isNaN(t) && t < Date.now()) { statusKey = 'cancel'; autoCancel = true; }
-  }
+  // Только явный статус встречи/журнал подтверждает проведение или отмену.
+  const jseq=parseJournal(item[F.journal]);
+  const rawStatus=item[F.status];
+  const statusArr=Array.isArray(rawStatus)?rawStatus.map(String):(rawStatus?[String(rawStatus)]:[]);
+  const known=Object.keys(STATUS_IDS).filter(k=>STATUS_IDS[k]&&statusArr.includes(String(STATUS_IDS[k])));
+  const statusKey=jseq.length?jseq[jseq.length-1]:(known.length===1?known[0]:'unknown');
+  const scheduledAt=typeof dt==='string'&&/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(dt)?Date.parse(dt):NaN;
   const hasTM   = !!(item[F.tm]);
   const source  = hasTM ? 'tm' : 'own';
   // UF_CRM_1781713296 может вернуться массивом или строкой/числом. Нормализуем к строковому ID.
@@ -1160,7 +1141,7 @@ function mapLead(item) {
   const mgrId   = mgrFromField || String(item.ASSIGNED_BY_ID || '');
   return {
     id: String(item.ID), mgr: mgrId,
-    date, slot, time, autoCancel, source,
+    date, slot, time, scheduledAt:Number.isFinite(scheduledAt)?scheduledAt:null, source,
     tm       : String(item[F.tm] || ''),
     client   : String(item.TITLE || ''),
     status   : statusKey,
@@ -1186,7 +1167,7 @@ function mapDeal(item) {
   };
   if (DF.date)    shim[F.date]    = item[DF.date];
   // Статус и сегмент — переводим сделочный ID значения в лидовый (списки разные).
-  if (DF.status)  shim[F.status]  = enumD2L.status[String(item[DF.status])] || item[DF.status];
+  if (DF.status)  shim[F.status]  = Array.isArray(item[DF.status])?item[DF.status].map(x=>enumD2L.status[String(x)]||x):(enumD2L.status[String(item[DF.status])] || item[DF.status]);
   if (DF.manager) shim[F.manager] = item[DF.manager];
   if (DF.tm)      shim[F.tm]      = item[DF.tm];
   if (DF.segment) shim[F.segment] = enumD2L.segment[String(item[DF.segment])] || item[DF.segment];
@@ -1616,19 +1597,24 @@ function fitBX24Window() {
 }
 // Premium Compact: представления и фильтры работают на уже загруженных данных.
 let gridMode='calendar', searchTimer;
-const premiumStatusLabels={assigned:'Назначена',confirmed:'Подтверждена',done:'Проведена',moved:'Перенесена',cancel:'Отмена',given_tm:'Отдано в ТМ'};
-const premiumStatus=e=>e.autoCancel?'cancel':e.status;
+const premiumStatusLabels={assigned:'Назначена',confirmed:'Подтверждена',done:'Проведена',moved:'Перенесена',cancel:'Отмена',given_tm:'Отдано в ТМ',unknown:'Не определён',overdue:'Просрочена'};
+const premiumStatus=e=>e.status||'unknown';
+function meetingOverdue(e,now=Date.now()){
+  return ['assigned','confirmed','moved','unknown'].includes(premiumStatus(e))&&Number.isFinite(e.scheduledAt)&&e.scheduledAt<now;
+}
+const meetingDone=e=>premiumStatus(e)==='done';
+const meetingStatusText=e=>(meetingOverdue(e)?'Просрочена · ':'')+(premiumStatusLabels[premiumStatus(e)]||'Не определён');
 function premiumFilterValue(id){return document.getElementById(id)?.value||'';}
 function premiumMatch(e){
   const mgr=premiumFilterValue('mgr-filter'),seg=premiumFilterValue('segment-filter'),st=premiumFilterValue('s24-status-filter'),tm=premiumFilterValue('s24-tm-filter'),q=premiumFilterValue('s24-search').trim().toLocaleLowerCase('ru');
-  return (!mgr||String(e.mgr)===mgr)&&(!seg||String(e.segment)===seg)&&(!st||premiumStatus(e)===st)&&(!tm||(tm==='__own__'?e.source==='own':String(e.tm)===tm))&&(!q||String(e.client||'').toLocaleLowerCase('ru').includes(q)||String(e.id)===q);
+  return (!mgr||String(e.mgr)===mgr)&&(!seg||String(e.segment)===seg)&&(!st||(st==='overdue'?meetingOverdue(e):premiumStatus(e)===st))&&(!tm||(tm==='__own__'?e.source==='own':String(e.tm)===tm))&&(!q||String(e.client||'').toLocaleLowerCase('ru').includes(q)||String(e.id)===q);
 }
 function premiumEntries(source=allEntries,dates=getDates()){
   const keys=new Set(dates.map(dateKey));return source.filter(e=>keys.has(e.date)&&premiumMatch(e));
 }
 function premiumCards(cards){return cards.map(([label,value,color,note])=>`<div class="s24-kpi" style="--k-color:${color}"><div class="s24-kpi-label">${escapeHtml(label)}</div><div class="s24-kpi-val">${escapeHtml(value)}</div>${note?`<div class="s24-kpi-note">${escapeHtml(note)}</div>`:''}</div>`).join('');}
 function premiumCurrentStats(data){
-  const counts={};for(const e of data){const st=premiumStatus(e);counts[st]=(counts[st]||0)+1;}
+  const counts={};for(const e of data){const st=premiumStatus(e);counts[st]=(counts[st]||0)+1;if(meetingOverdue(e))counts.overdue=(counts.overdue||0)+1;}
   return counts;
 }
 function updatePremiumToolbar(){
@@ -1658,19 +1644,20 @@ function premiumSearchChanged(){clearTimeout(searchTimer);searchTimer=setTimeout
 function resetPremiumFilters(){for(const id of ['mgr-filter','segment-filter','s24-status-filter','s24-tm-filter','s24-search'])document.getElementById(id).value='';premiumFiltersChanged();}
 function shiftPremiumPeriod(direction){if(loadingData||sessionExpired)return;const p=currentView==='decomp'?'month':period;if(p==='month'||p==='quarter'){currentDate=new Date(currentDate.getFullYear(),currentDate.getMonth()+direction*(p==='quarter'?3:1),1,12)}else{currentDate=addDays(currentDate,direction*(p==='week'?7:1));}document.getElementById('date-pick').value=dateKey(currentDate);if(currentView==='decomp'){updatePremiumToolbar();initDecompView().catch(e=>{document.getElementById('decomp-table').textContent=e.message;});}else loadData();}
 function setGridMode(mode,el){if(!['calendar','list','summary'].includes(mode))return;gridMode=mode;document.querySelectorAll('#s24-mode button').forEach(b=>{b.classList.toggle('active',b.dataset.mode===mode);b.setAttribute('aria-pressed',String(b.dataset.mode===mode))});renderGrid();}
-function premiumEntryCss(e){return e.autoCancel?'s-cancel':(e.status==='assigned'&&e.source==='own'?'s-own':CSS[e.status]||'s-assigned');}
+function premiumEntryCss(e){return meetingOverdue(e)?'s-overdue':(e.status==='unknown'?'s-unknown':e.status==='assigned'&&e.source==='own'?'s-own':CSS[e.status]||'s-assigned');}
 function premiumEntryAttributes(e){return `data-entry="${escapeHtml(e.id)}" data-entity="${escapeHtml(e.entity)}" data-mgr="${escapeHtml(e.mgr)}" data-slot="${escapeHtml(e.slot)}" data-date="${escapeHtml(e.date)}"`;}
-function premiumMeeting(e){const name=e.client||'Без названия',tmName=e.source==='tm'?uname(e.tm,tms):'Своя',status=premiumStatusLabels[premiumStatus(e)]||'Без статуса';return `<button type="button" class="cell ${premiumEntryCss(e)}" style="width:100%;cursor:pointer;border-top:0;border-bottom:0;border-right:0" ${premiumEntryAttributes(e)} title="${escapeHtml([e.time,name,tmName,status].join(' · '))}"><span class="s24-time-label">${escapeHtml(e.time||'')}</span><span class="s24-client">${escapeHtml(name)}</span><span class="s24-meta">${escapeHtml(status)} · ${escapeHtml(tmName)}</span></button>`;}
+function premiumMeeting(e){const name=e.client||'Без названия',tmName=e.source==='tm'?uname(e.tm,tms):'Своя',status=meetingStatusText(e);return `<button type="button" class="cell ${premiumEntryCss(e)}" style="width:100%;cursor:pointer;border-top:0;border-bottom:0;border-right:0" ${premiumEntryAttributes(e)} title="${escapeHtml([e.time,name,tmName,status].join(' · '))}"><span class="s24-time-label">${escapeHtml(e.time||'')}</span><span class="s24-client">${escapeHtml(name)}</span><span class="s24-meta">${escapeHtml(status)} · ${escapeHtml(tmName)}</span></button>`;}
 function renderGrid(){
   updatePremiumToolbar();
   const dates=getDates(),data=premiumEntries(),tbl=document.getElementById('grid'),wrap=document.querySelector('.grid-wrap');
   document.getElementById('grid-loader').style.display='none';tbl.style.display='';wrap.style.display='';
   if(!gridDataReady||loadedGridKey!==gridKey()){
     tbl.style.display='none';const loader=document.getElementById('grid-loader');loader.style.display='block';loader.textContent=loadingData?'Загрузка встреч…':'Данные встреч не загружены. Нажмите «Обновить».';
-    document.getElementById('s24-grid-kpis').innerHTML=premiumCards(['Всего встреч','Назначено','Проведено','Переносы','Отменено'].map(x=>[x,'—','var(--primary)']));return;
+    document.getElementById('s24-grid-kpis').innerHTML=premiumCards(['Всего назначено','Просрочено','Проведено','Переносы','Отменено'].map(x=>[x,'—','var(--primary)']));return;
   }
   const count=premiumCurrentStats(data);
-  document.getElementById('s24-grid-kpis').innerHTML=premiumCards([['Всего встреч',data.length,'var(--primary)'],['Назначено',count.assigned||0,'var(--st-assigned)',`Подтверждено: ${count.confirmed||0}`],['Проведено',count.done||0,'var(--st-done)'],['Переносы',count.moved||0,'var(--st-moved)'],['Отменено',count.cancel||0,'var(--st-cancel)',`Отдано в ТМ: ${count.given_tm||0}`]]);
+  const movedCount=data.filter(e=>premiumStatus(e)==='moved'||parseJournal(e.journal).includes('moved')).length;
+  document.getElementById('s24-grid-kpis').innerHTML=premiumCards([['Всего назначено',data.length,'var(--primary)','По текущим датам встреч'],['Просрочено',count.overdue||0,'#b45309','Требует обработки'],['Проведено',count.done||0,'var(--st-done)',data.length?'CR: '+Math.round((count.done||0)/data.length*100)+'%':'CR: —'],['Переносы',movedCount,'var(--st-moved)','Встречи с переносом'],['Отменено',count.cancel||0,'var(--st-cancel)',`Отдано в ТМ: ${count.given_tm||0}`]]);
   const mgrList=getFilteredManagers().slice(),known=new Set(mgrList.map(m=>String(m.id)));
   for(const e of data){const id=String(e.mgr||'');if(!known.has(id)){known.add(id);mgrList.push({id,name:id?(userNameById[id]||'ID '+id):'Без менеджера'});}}
   const byMgr=new Map();for(const e of data){const id=String(e.mgr||'');if(!byMgr.has(id))byMgr.set(id,[]);byMgr.get(id).push(e);}
@@ -1680,10 +1667,10 @@ function renderGrid(){
   let html='';
   if(gridMode==='list'){
     html='<thead><tr><th>Дата</th><th>Время</th><th>Клиент / компания</th><th>Менеджер ОП</th><th>Сегмент</th><th>ТМ</th><th>Статус</th></tr></thead><tbody>';
-    for(const e of sortEntries(data)){const name=userNameById[e.mgr]||mgrList.find(m=>m.id===e.mgr)?.name||'—',seg=segmentFieldItems.find(s=>String(s.id)===String(e.segment))?.label||'—';html+=`<tr><td>${escapeHtml(e.date.split('-').reverse().join('.'))}</td><td>${escapeHtml(e.time||e.slot||'')}</td><td><button class="s24-client-button" ${premiumEntryAttributes(e)}>${escapeHtml(e.client||'Без названия')}</button></td><td>${escapeHtml(name)}</td><td>${escapeHtml(seg)}</td><td>${escapeHtml(e.source==='own'?'Своя':uname(e.tm,tms))}</td><td><span class="s24-pill ${premiumEntryCss(e)}">${escapeHtml(premiumStatusLabels[premiumStatus(e)]||'—')}</span></td></tr>`;}
+    for(const e of sortEntries(data)){const name=userNameById[e.mgr]||mgrList.find(m=>m.id===e.mgr)?.name||'—',seg=segmentFieldItems.find(s=>String(s.id)===String(e.segment))?.label||'—';html+=`<tr><td>${escapeHtml(e.date.split('-').reverse().join('.'))}</td><td>${escapeHtml(e.time||e.slot||'')}</td><td><button class="s24-client-button" ${premiumEntryAttributes(e)}>${escapeHtml(e.client||'Без названия')}</button></td><td>${escapeHtml(name)}</td><td>${escapeHtml(seg)}</td><td>${escapeHtml(e.source==='own'?'Своя':uname(e.tm,tms))}</td><td><span class="s24-pill ${premiumEntryCss(e)}">${escapeHtml(meetingStatusText(e))}</span></td></tr>`;}
     if(!data.length)html+='<tr><td colspan="7" style="padding:28px;text-align:center;color:var(--ink-500)">Нет встреч по выбранным фильтрам</td></tr>';
   }else if(gridMode==='summary'){
-    const keys=['assigned','confirmed','done','moved','cancel','given_tm'];html='<thead><tr><th class="mgr-h">Менеджер ОП</th><th>Всего</th>'+keys.map(k=>`<th>${premiumStatusLabels[k]}</th>`).join('')+'<th>CR проведённых</th></tr></thead><tbody>';
+    const keys=['assigned','confirmed','done','moved','cancel','given_tm','unknown','overdue'];html='<thead><tr><th class="mgr-h">Менеджер ОП</th><th>Всего</th>'+keys.map(k=>`<th>${premiumStatusLabels[k]}${k==='overdue'?' (признак)':''}</th>`).join('')+'<th>CR проведённых</th></tr></thead><tbody>';
     for(const m of mgrList){const es=byMgr.get(String(m.id))||[],c=premiumCurrentStats(es);html+=`<tr><td class="mgr-cell">${premiumAvatar(m)}</td><td>${es.length}</td>${keys.map(k=>`<td>${c[k]||0}</td>`).join('')}<td>${es.length?Math.round((c.done||0)/es.length*100)+'%':'—'}</td></tr>`;}
     html+=`<tr class="s24-total"><td class="mgr-cell">Итого</td><td>${data.length}</td>${keys.map(k=>`<td>${count[k]||0}</td>`).join('')}<td>${data.length?Math.round((count.done||0)/data.length*100)+'%':'—'}</td></tr>`;
   }else{
@@ -1791,8 +1778,7 @@ function countGroup(es) {
     let seq = full.map(x => x.key);
     if (!seq.length && e.status) seq = [e.status]; // фолбэк на текущий статус
     c.total++;
-    let final      = seq[seq.length - 1] || '';
-    if (final === 'assigned' && e.autoCancel) final = 'cancel';  // авто-отмена просроченных
+    const final=premiumStatus(e);
     const hasMoved = seq.includes('moved');
     const hasGtm   = seq.includes('given_tm');
     if (seq.includes('confirmed') || final === 'confirmed') c.confirmedAny++;
@@ -1834,13 +1820,10 @@ function countGroup(es) {
         if (d >= 0) { c.firstMoveSum += d; c.firstMoveN++; }
       }
     }
-    // ── Неявка (прокси): встреча в прошлом, не закрыта, статус назначена/подтверждена ──
-    const terminal = (final === 'done' || final === 'cancel');
+    // Просрочка — отдельный вычисляемый признак, не факт неявки или отмены.
+    if(meetingOverdue(e,now))c.noShow++;
+    const terminal=['done','cancel','given_tm'].includes(final);
     if (!terminal) {
-      const mtgMs = e.date ? new Date(e.date + 'T23:59').getTime() : null;
-      if (mtgMs != null && mtgMs < now && (final === 'assigned' || final === 'confirmed' || final === '')) {
-        c.noShow++;
-      }
       // "Висит дольше N дней" — незакрытая встреча, созданная давно
       if (firstTs != null && (now - firstTs) / DAY_MS > HANG_DAYS) c.hang++;
     }
@@ -1862,9 +1845,10 @@ function renderAnalytics() {
   const groups  = getReportGroups();
   // Данные по группам (колонки). Показываем ВСЕ группы — все сегменты/источники/ТМ,
   // даже пустые (с нулями), чтобы был виден полный список.
-  let cols = groups.map(g => ({ name: g.name, c: countGroup(entries.filter(g.filter)) }));
-  // Итог по всем группам
-  const T = sumCounters(cols.map(col => col.c));
+  const remaining=new Set(entries);
+  let cols=groups.map(g=>{const es=entries.filter(e=>remaining.has(e)&&g.filter(e));es.forEach(e=>remaining.delete(e));return {name:g.name,c:countGroup(es)};});
+  if(remaining.size)cols.push({name:'Прочие / не определены',c:countGroup([...remaining])});
+  const T=countGroup(entries);
   // Предыдущий период (для стрелок динамики)
   const prevDs  = getPrevDates().map(dateKey);
   const prevAll = prevEntries.filter(e => prevDs.includes(e.date) && premiumMatch(e));   // все встречи прошлого периода
@@ -1933,13 +1917,14 @@ function renderAnalytics() {
     { sec:'Исходы встреч, шт', label:'Перенос → Отмена',             title:'Перенос, без ТМ, финал отмена', fmt:c=>c.mv_cancel||'' },
     { sec:'Исходы встреч, шт', label:'Перенос → ТМ → Отмена',        title:'Перенос → отдано в ТМ → отмена', fmt:c=>c.mv_gtm_cancel||'' },
     { sec:'Исходы встреч, шт', label:'Перенос → ТМ → Проведено',     title:'Перенос → отдано в ТМ → проведено', fmt:c=>c.mv_gtm_done||'' },
+    { sec:'Исходы встреч, шт', label:'Просрочено', title:'Открытые встречи с прошедшим временем', fmt:c=>c.noShow||0 },
     { sec:'Исходы встреч, шт', label:'Проведено',                    title:'Всего доведено до Проведено', fmt:c=>`${c.done||0}${c.total?` <small>${pct(c.done,c.total)}</small>`:''}`, cls:rateCls, cellCls:'r-done' },
     // ── Коэффициенты ──
     { sec:'Коэффициенты', label:'Доводимость %',            title:'Проведено / Всего назначено', fmt:c=>pct(c.done,c.total), cls:rateCls },
     { sec:'Коэффициенты', label:'Подтверждено %',           title:'Доля дошедших до Подтверждена', fmt:c=>pct(c.confirmedAny,c.total) },
     { sec:'Коэффициенты', label:'Переносы %',               title:'Доля встреч хотя бы с одним переносом', fmt:c=>pct(c.movedAny,c.total) },
     { sec:'Коэффициенты', label:'Отмены %',                 title:'Доля встреч с финальной Отменой', fmt:c=>pct(c.cancelAll,c.total) },
-    { sec:'Коэффициенты', label:'Неявка / зависло %',       title:'Встреча в прошлом, не закрыта', fmt:c=>pct(c.noShow,c.total) },
+    { sec:'Коэффициенты', label:'Просрочено %',       title:'Время встречи прошло, требуется обработка; не отмена', fmt:c=>pct(c.noShow,c.total) },
     { sec:'Коэффициенты', label:'Ср. переносов',            title:'Сумма переносов / число встреч', fmt:c=>c.total?(c.movesTotal/c.total).toFixed(2).replace('.',','):'—' },
     // ── Время ──
     { sec:'Время (дн)', label:'Назначение → проведение',    title:'Средний срок до Проведено', fmt:c=>days(c.durDoneSum,c.durDoneN) },
@@ -2164,7 +2149,7 @@ async function renderDecomp(){
   const es = decompEntries.filter(e => (!mgrs.length || mgrSet.has(String(e.mgr))));
   const relevant=es.filter(e=>dayIndex[e.date]!==undefined && (e.source==='tm'||e.source==='own') && !isFutureSafe(e.date));
   function isFutureSafe(date){return date>dateKey(today);}
-  const doneRelevant=relevant.filter(e=>{const j=parseJournal(e.journal);return (j.length?j[j.length-1]:e.status)==='done';});
+  const doneRelevant=relevant.filter(meetingDone);
   const tmFact=relevant.filter(e=>e.source==='tm'),tmDone=doneRelevant.filter(e=>e.source==='tm');
   const ownFact=relevant.filter(e=>e.source==='own'),ownDone=doneRelevant.filter(e=>e.source==='own');
   const remain=Math.max(0,planDoneTotal-tmDone.length),factCR=tmFact.length?Math.round(tmDone.length/tmFact.length*100):null;
@@ -2180,7 +2165,7 @@ async function renderDecomp(){
   const target=(label,value)=>'<div class="dec-target"><span>'+escapeHtml(label)+'</span><strong>'+escapeHtml(value)+'</strong></div>';
   calc.innerHTML='<div class="dec-dashboard-head"><h3>Расчёт плана ОП</h3><small>На месяц · только чтение</small></div><div class="dec-inputs">'+field('Сделок пришло',planAssignedTotal)+field('Целевой CR',cr+'%')+field('Рабочих дней',wd)+field('Источник плана',planStorageMode==='b24'?'Битрикс24':'Расчётный')+'</div><div class="dec-targets">'+target('Назначить встреч',planAssignedTotal)+target('Провести встреч',planDoneTotal)+target('Проведено · свои',ownDone.length)+'</div>';
   calc.hidden=false;
-  document.getElementById('s24-decomp-note').textContent=(planStorageMode==='b24'?'План из Б24.':'Расчётный план (75% CR), не сохранён.')+' '+(planReason||'')+' План общий для ОП; факт ограничен правами и фильтрами. Факт учитывает рабочие дни до сегодняшней даты включительно.';
+  document.getElementById('s24-decomp-note').textContent=(planStorageMode==='b24'?'План из Б24.':'Расчётный план (75% CR), не сохранён.')+' '+(planReason||'')+' План общий для ОП; факт ограничен правами и фильтрами. Факт по текущим датам встреч, рабочие дни до сегодняшней даты включительно. Исторический когортный учёт пока недоступен.';
   const groupMap=new Map();
   for(const m of getFilteredManagers())groupMap.set(String(m.id),{manager:m,a:0,d:0,tm:0,own:0});
   const doneSet=new Set(doneRelevant);
@@ -2235,8 +2220,7 @@ async function renderDecomp(){
       if(!b.match(e)) return;
       const i = dayIndex[e.date]; if(i === undefined) return;
       A[i]++;
-      const seq = parseJournal(e.journal); const final = seq.length ? seq[seq.length-1] : e.status;
-      if(final === 'done') D[i]++;
+      if(meetingDone(e)) D[i]++;
     });
     const aCum = [], dCum = []; let aC = 0, dC = 0;
     days.forEach((d,i) => { aC += A[i]; dC += D[i]; aCum.push(aC); dCum.push(dC); });
@@ -2425,7 +2409,8 @@ function openModal(id, mgrId, slot, date, entity) {
     if (e) {
       document.getElementById('m-source').value  = e.source === 'own' ? 'own' : 'tm';
       document.getElementById('m-client').value  = e.client || '';
-      document.getElementById('m-status').value  = e.status || 'assigned';
+      document.getElementById('m-status').value  = premiumStatus(e);
+      if(meetingOverdue(e))document.getElementById('readonly-note').textContent='Просрочена — требует обработки. Статус CRM не изменён. Тестовый режим: только просмотр.';
       document.getElementById('m-tmqual').value  = (e.tmqual && e.tmqual[0]) || '';
       if (e.time) document.getElementById('m-time').value = _pad(e.time);
       if (e.tm) document.getElementById('m-tm').value = e.tm;
@@ -2573,7 +2558,7 @@ function setStatus(msg, type='') {
   el.textContent = msg;
   el.className   = 'status-bar' + (type ? ' '+type : '');
 }
-const BUILD_VERSION = 'SELLER24 Premium Compact UI 1.3.7 TEST';
+const BUILD_VERSION = 'SELLER24 Premium Compact UI 1.3.8 TEST';
 function showWarnings(){const el=document.getElementById('test-warnings');if(el)el.textContent=[...dataWarnings].join('\n');}
 function log(msg){
   const b=document.getElementById('debug-box');if(!b)return;
@@ -2934,6 +2919,7 @@ async function reloadAll() {
 }
 async function clearAllCache(){sessionCache.clear();dealsArrivedCache={};await reloadAll();}
 document.addEventListener('click',e=>{const box=document.getElementById('s24-filterbox');if(box.open&&!box.contains(e.target))box.open=false;});
+setInterval(()=>{if(sessionExpired||loadingData||document.hidden||!gridDataReady)return;if(currentView==='grid')renderGrid();else if(currentView==='report')renderAnalytics();},60000);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.getElementById('s24-filterbox').open=false;closeModal();}});
 (async function start(){
   if(!BOOT || location.origin!=='https://seller24-premium-api.usanovavaleria55.workers.dev'){
