@@ -210,6 +210,64 @@ body{--side:154px;background:var(--white)}body.premium-collapsed{--side:48px}
 @media(max-width:700px){body{--side:48px}.premium-side .vs-btn,.premium-control{justify-content:center}.topbar{padding:12px 10px 0;position:relative}.main{padding:10px}.s24-kpis,.s24-decomp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.s24-heading-actions{margin-left:0}.s24-mode button,.tab-btn{padding:5px 5px}.s24-tools{width:100%}.s24-search{flex:1;max-width:180px}.s24-filterpanel{left:0;right:auto}.s24-kpi-val{font-size:24px}.funnel{grid-template-columns:repeat(2,minmax(0,1fr))}.s24-filterbox summary{font-size:11px}}
 
 </style>
+
+<style id="premium-decomposition-v137">
+#view-decomp [hidden]{display:none!important}
+#view-decomp{--dec-surface:#fff;--dec-base:#f5f5f7;--dec-border:#e5e5ea;--dec-text:#202124;--dec-muted:#71717a;--dec-accent:#6366f1;--dec-accent-bg:#eef0ff;--dec-good:#16966b;--dec-warn:#b7791f;--dec-track:#e8e8ed;padding:0 0 24px;min-width:0;color:var(--dec-text)}
+body.premium-dark #view-decomp{--dec-surface:#23232b;--dec-base:#1b1b22;--dec-border:#393943;--dec-text:#f3f3f7;--dec-muted:#aaaab8;--dec-accent:#a5b4fc;--dec-accent-bg:#30304a;--dec-good:#58c99a;--dec-warn:#e7b45b;--dec-track:#40404d}
+body[data-s24-view="decomp"] .main{background:var(--bg);min-height:75vh}
+#view-decomp .breakdown-switch{margin:0 0 16px;padding:4px;border:1px solid var(--dec-border);background:var(--dec-surface);border-radius:8px;display:inline-flex}
+#view-decomp .bd-btn{font-size:12px;padding:7px 13px;color:var(--dec-muted)}
+#view-decomp .bd-btn.active{background:var(--dec-accent-bg);color:var(--dec-accent);font-weight:700}
+#view-decomp .s24-decomp-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 16px}
+#view-decomp .s24-kpi{background:var(--dec-surface);border:1px solid var(--dec-border);border-radius:12px;min-height:118px;padding:16px;box-shadow:none}
+#view-decomp .s24-kpi:first-child{background:var(--dec-accent-bg)}
+#view-decomp .s24-kpi-label{font-size:12px;color:var(--dec-muted);font-weight:550;white-space:normal}
+#view-decomp .s24-kpi-val{font-size:30px;font-weight:750;letter-spacing:-.9px;line-height:1.2;color:var(--dec-text);margin:10px 0 5px}
+#view-decomp .s24-kpi:first-child .s24-kpi-val{color:var(--dec-accent)}
+#view-decomp .s24-kpi-note{font-size:11px;color:var(--dec-muted);line-height:1.4}
+#view-decomp .dec-dashboard-panel{background:var(--dec-surface);border:1px solid var(--dec-border);border-radius:12px;padding:16px;margin:0 0 20px}
+#view-decomp .dec-dashboard-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+#view-decomp .dec-dashboard-head h3{margin:0;font-size:15px;letter-spacing:-.2px;font-weight:700;color:var(--dec-text)}
+#view-decomp .dec-dashboard-head small{font-size:11px;color:var(--dec-muted)}
+#view-decomp .dec-inputs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#view-decomp .dec-field{display:flex;flex-direction:column;gap:6px;min-width:0;color:var(--dec-muted);font-size:12px}
+#view-decomp .dec-field output{display:block;color:var(--dec-text);background:var(--dec-base);border:1px solid var(--dec-border);border-radius:7px;padding:10px 12px;font-size:14px;font-weight:650;overflow-wrap:anywhere;min-height:40px}
+#view-decomp .dec-targets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+#view-decomp .dec-target{border:1px solid var(--dec-border);background:var(--dec-base);border-radius:9px;padding:13px 15px}
+#view-decomp .dec-target:last-child{background:var(--dec-accent-bg)}
+#view-decomp .dec-target span{display:block;font-size:12px;color:var(--dec-muted)}
+#view-decomp .dec-target strong{display:block;color:var(--dec-text);font-size:25px;margin-top:5px;font-weight:750;letter-spacing:-.5px}
+#view-decomp .dec-target:last-child strong{color:var(--dec-accent)}
+#view-decomp .dec-manager-panel{padding:0;overflow:hidden}
+#view-decomp .dec-manager-panel .dec-dashboard-head{padding:16px;margin:0}
+#view-decomp .dec-manager-scroll{overflow:auto}
+#view-decomp .dec-manager-table{border-collapse:separate;border-spacing:0;width:100%;font-size:12px;min-width:730px}
+#view-decomp .dec-manager-table th{position:static;background:var(--dec-base);color:var(--dec-muted);font-size:11px;text-align:right;font-weight:650;padding:12px;border:0;border-bottom:1px solid var(--dec-border);white-space:normal}
+#view-decomp .dec-manager-table td{background:var(--dec-surface);color:var(--dec-text);text-align:right;padding:13px 12px;border:0;border-bottom:1px solid var(--dec-border);font-weight:550;font-variant-numeric:tabular-nums}
+#view-decomp .dec-manager-table th:first-child,#view-decomp .dec-manager-table td:first-child{text-align:left;min-width:190px}
+#view-decomp .dec-manager-table tbody tr:last-child td{border-bottom:0}
+#view-decomp .dec-manager-table .premium-avatar{width:30px;height:30px}
+#view-decomp .dec-manager-table .dec-total td{font-weight:750;background:var(--dec-base)}
+#view-decomp .dec-rate{display:flex;align-items:center;justify-content:flex-end;gap:9px}
+#view-decomp .dec-rate strong{font-size:12px;min-width:36px}
+#view-decomp .dec-rate-bar{height:6px;border-radius:20px;overflow:hidden;width:76px;background:var(--dec-track)}
+#view-decomp .dec-rate-bar span{height:100%;border-radius:20px;display:block;background:var(--dec-accent)}
+#view-decomp .dec-detail{border:1px solid var(--dec-border);border-radius:11px;background:var(--dec-surface);margin:0 0 12px}
+#view-decomp .dec-detail>summary{cursor:pointer;list-style:none;padding:15px 16px;font-weight:650;color:var(--dec-text);display:flex;justify-content:space-between;align-items:center;font-size:14px}
+#view-decomp .dec-detail>summary::-webkit-details-marker{display:none}
+#view-decomp .dec-detail>summary::after{content:"＋";font-size:18px;color:var(--dec-muted)}
+#view-decomp .dec-detail[open]>summary::after{content:"−"}
+#view-decomp .dec-detail[open]>summary{border-bottom:1px solid var(--dec-border)}
+#view-decomp .dec-sections{padding:12px}
+#view-decomp .dec-panel{margin-bottom:12px;background:var(--dec-surface);border-color:var(--dec-border)}
+#view-decomp .dec-panel:last-child{margin-bottom:0}
+#view-decomp .s24-decomp-note{background:transparent!important;border:0!important;padding:0!important;color:var(--dec-muted);line-height:1.5;margin:0 0 14px!important;font-size:11px}
+#view-decomp .dec-error{border:1px solid var(--dec-border);border-radius:10px;background:var(--dec-surface);color:var(--dec-muted);padding:20px}
+@media(max-width:1050px){#view-decomp .s24-decomp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){#view-decomp .dec-inputs,#view-decomp .dec-targets{grid-template-columns:repeat(2,minmax(0,1fr))}#view-decomp .s24-kpi-val{font-size:24px}#view-decomp .dec-dashboard-panel{padding:12px}#view-decomp .dec-manager-panel{padding:0}}
+</style>
+
 <!-- Embedded Manrope font: Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -406,10 +464,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       </div></div>
     </div>
     <!-- Декомпозиция -->
-    <div id="decomp-report"><div class="s24-kpis s24-decomp-kpis" id="s24-decomp-kpis"></div><div id="s24-decomp-progress" class="dec-progress"></div><div class="s24-decomp-note" id="s24-decomp-note" role="status"></div>
-      <div class="dec-sections"><div id="decomp-table">
-        <div style="text-align:center;color:#aaa;padding:16px">Загрузка...</div>
-      </div></div>
+    <div id="decomp-report">
+      <div class="s24-kpis s24-decomp-kpis" id="s24-decomp-kpis"></div>
+      <section id="dec-calc" class="dec-dashboard-panel" hidden></section>
+      <div class="s24-decomp-note" id="s24-decomp-note" role="status"></div>
+      <section id="dec-managers" class="dec-dashboard-panel dec-manager-panel" hidden></section>
+      <div id="dec-state" role="status"></div>
+      <details class="dec-detail" id="dec-detail" hidden>
+        <summary>Динамика по рабочим дням <small style="font-size:11px;color:var(--dec-muted);margin-left:auto;margin-right:12px">План · ТМ · свои</small></summary>
+        <div class="dec-sections"><div id="decomp-table"></div></div>
+      </details>
+      <div id="s24-decomp-progress" hidden></div>
     </div>
   </div>
   <div class="debug-box" id="debug-box"></div>
@@ -2068,7 +2133,10 @@ async function renderDecomp(){
   const wrap = document.getElementById('decomp-table'); if(!wrap) return;
   const mk=monthKeyOf(currentDate),requestId=++decompRenderId;
   const [s,e]=monthRange(currentDate);
-  document.getElementById('s24-decomp-kpis').innerHTML='';
+  document.getElementById('s24-decomp-kpis').innerHTML=premiumCards([
+    ['План проведено','—','var(--primary)','Месяц'],['Факт проведено от ТМ','—','var(--st-done)','На сегодня'],['Осталось провести','—','var(--st-moved)','До плана'],['CR от ТМ','—','var(--st-assigned)','На сегодня']]);
+  document.getElementById('dec-calc').hidden=true;document.getElementById('dec-managers').hidden=true;document.getElementById('dec-detail').hidden=true;
+  document.getElementById('dec-state').innerHTML='<div class="dec-error">Загружаем данные месяца…</div>';
   document.getElementById('s24-decomp-progress').innerHTML='';
   document.getElementById('s24-decomp-note').textContent='Загружаем данные месяца…';
   wrap.innerHTML='<div class="s24-loading-note">Загрузка плана и встреч…</div>';
@@ -2077,7 +2145,7 @@ async function renderDecomp(){
   if(requestId!==decompRenderId||monthKeyOf(currentDate)!==mk||sessionExpired)return;
   const dealsArrived=results[2].status==='fulfilled'?results[2].value:null;
   if(results[0].status!=='fulfilled'||dealsArrived===null){
-    wrap.textContent='Расчёт недоступен: не удалось получить встречи или число сделок. Обновите данные.';
+    wrap.textContent='';document.getElementById('dec-state').innerHTML='<div class="dec-error">Расчёт недоступен: не удалось получить встречи или число сделок. Нажмите «Обновить».</div>';
     document.getElementById('s24-decomp-note').textContent='Нет подтверждённых данных; нулевые значения не подставляются.';return;
   }
   decompEntries=results[0].value;decompMonthKey=mk;
@@ -2098,12 +2166,35 @@ async function renderDecomp(){
   function isFutureSafe(date){return date>dateKey(today);}
   const doneRelevant=relevant.filter(e=>{const j=parseJournal(e.journal);return (j.length?j[j.length-1]:e.status)==='done';});
   const tmFact=relevant.filter(e=>e.source==='tm'),tmDone=doneRelevant.filter(e=>e.source==='tm');
-  document.getElementById('s24-decomp-kpis').innerHTML=premiumCards([['План назначено',planAssignedTotal,'var(--primary)','Весь ОП · сделок пришло'],['План проведено',planDoneTotal,'var(--st-done)',`Целевой CR: ${cr}%`],['Факт от ТМ',`${tmDone.length} / ${tmFact.length}`,'var(--st-assigned)','Проведено / назначено на сегодня'],['CR от ТМ',tmFact.length?Math.round(tmDone.length/tmFact.length*100)+'%':'—','var(--st-done)','На сегодня']]);
-  document.getElementById('s24-decomp-note').textContent=(planStorageMode==='b24'?'План из Б24 · только чтение':'Расчётный план (75% CR), не сохранён')+' · План общий для ОП; факт ограничен текущими правами и фильтром менеджеров.';
   const ownFact=relevant.filter(e=>e.source==='own'),ownDone=doneRelevant.filter(e=>e.source==='own');
-  const progress=(label,n,total)=>{const p=total?Math.round(n/total*100):null;return '<div class="dec-progress-card"><div class="dec-progress-top"><span>'+label+'</span><strong>'+(p===null?'—':p+'%')+'</strong></div><div class="dec-progress-track"><span style="width:'+Math.min(100,p||0)+'%"></span></div><small>'+n+' / '+total+' · к плану месяца</small></div>'};
-  document.getElementById('s24-decomp-progress').innerHTML=progress('Назначено от ТМ',tmFact.length,planAssignedTotal)+progress('Проведено от ТМ',tmDone.length,planDoneTotal);
-  document.getElementById('s24-decomp-note').textContent+=(planReason?' '+planReason:'')+' Свои: '+ownDone.length+' проведено / '+ownFact.length+' назначено.';
+  const remain=Math.max(0,planDoneTotal-tmDone.length),factCR=tmFact.length?Math.round(tmDone.length/tmFact.length*100):null;
+  const ratio=planDoneTotal?Math.round(tmDone.length/planDoneTotal*100):null;
+  document.getElementById('s24-decomp-kpis').innerHTML=premiumCards([
+    ['План проведено',planDoneTotal,'var(--primary)','Месяц · общий план ОП'],
+    ['Факт проведено от ТМ',tmDone.length,'var(--st-done)',ratio===null?'На сегодня':'Выполнено '+ratio+'%'],
+    ['Осталось провести',remain,'var(--st-moved)','До месячного плана'],
+    ['CR от ТМ',factCR===null?'—':factCR+'%','var(--st-assigned)','Целевой CR: '+cr+'%']
+  ]);
+  const calc=document.getElementById('dec-calc');
+  const field=(label,value)=>'<div class="dec-field"><span>'+escapeHtml(label)+'</span><output>'+escapeHtml(value)+'</output></div>';
+  const target=(label,value)=>'<div class="dec-target"><span>'+escapeHtml(label)+'</span><strong>'+escapeHtml(value)+'</strong></div>';
+  calc.innerHTML='<div class="dec-dashboard-head"><h3>Расчёт плана ОП</h3><small>На месяц · только чтение</small></div><div class="dec-inputs">'+field('Сделок пришло',planAssignedTotal)+field('Целевой CR',cr+'%')+field('Рабочих дней',wd)+field('Источник плана',planStorageMode==='b24'?'Битрикс24':'Расчётный')+'</div><div class="dec-targets">'+target('Назначить встреч',planAssignedTotal)+target('Провести встреч',planDoneTotal)+target('Проведено · свои',ownDone.length)+'</div>';
+  calc.hidden=false;
+  document.getElementById('s24-decomp-note').textContent=(planStorageMode==='b24'?'План из Б24.':'Расчётный план (75% CR), не сохранён.')+' '+(planReason||'')+' План общий для ОП; факт ограничен правами и фильтрами. Факт учитывает рабочие дни до сегодняшней даты включительно.';
+  const groupMap=new Map();
+  for(const m of getFilteredManagers())groupMap.set(String(m.id),{manager:m,a:0,d:0,tm:0,own:0});
+  const doneSet=new Set(doneRelevant);
+  for(const e of relevant){
+    const id=String(e.mgr||'');
+    if(!groupMap.has(id))groupMap.set(id,{manager:{id,name:userNameById[id]||(id?'ID '+id:'Без менеджера')},a:0,d:0,tm:0,own:0});
+    const g=groupMap.get(id);g.a++;if(doneSet.has(e))g.d++;if(e.source==='tm')g.tm++;else if(e.source==='own')g.own++;
+  }
+  const rateCell=(d,a)=>{if(!a)return '—';const pct=Math.round(d/a*100);return '<div class="dec-rate"><div class="dec-rate-bar"><span style="width:'+Math.min(100,pct)+'%"></span></div><strong>'+pct+'%</strong></div>';};
+  const list=[...groupMap.values()];
+  const managerRows=list.map(g=>'<tr><td>'+premiumAvatar(g.manager)+'</td><td>'+g.a+'</td><td>'+g.d+'</td><td>'+g.tm+'</td><td>'+g.own+'</td><td>'+rateCell(g.d,g.a)+'</td></tr>').join('');
+  const mp=document.getElementById('dec-managers');
+  mp.innerHTML='<div class="dec-dashboard-head"><h3>Показатели по менеджерам</h3><small>Факт · ТМ и свои</small></div><div class="dec-manager-scroll"><table class="dec-manager-table"><thead><tr><th>Менеджер</th><th>Назначено<br>встреч</th><th>Проведено<br>встреч</th><th>Назначено<br>от ТМ</th><th>Назначено<br>своих</th><th>CR<br>проведения</th></tr></thead><tbody>'+managerRows+'<tr class="dec-total"><td>Итого</td><td>'+relevant.length+'</td><td>'+doneRelevant.length+'</td><td>'+tmFact.length+'</td><td>'+ownFact.length+'</td><td>'+rateCell(doneRelevant.length,relevant.length)+'</td></tr></tbody></table></div>';
+  mp.hidden=false;document.getElementById('dec-state').textContent='';document.getElementById('dec-detail').hidden=false;
   const fmtCol = d => String(d.getDate()).padStart(2,'0') + '.' + String(d.getMonth()+1).padStart(2,'0');
   const pctv = (n,dn) => dn ? Math.round(n/dn*100) + '%' : '';
   const isFuture = d => d.getTime() > today.getTime();
@@ -2426,7 +2517,7 @@ document.getElementById('modal-bg').addEventListener('click', e => {
 // ════════════════════════════════════════════════
 let currentView = 'grid'; // 'grid' | 'report'
 function setView(v) {
-  currentView = v;
+  currentView = v;document.body.dataset.s24View=v;
   document.getElementById('premium-title').textContent = ({grid:'Шахматка встреч',report:'Аналитика за период',decomp:'Декомпозиция ОП'})[v];
   document.getElementById('view-grid').style.display   = v === 'grid'   ? '' : 'none';
   document.getElementById('view-report').style.display = v === 'report' ? '' : 'none';
@@ -2482,7 +2573,7 @@ function setStatus(msg, type='') {
   el.textContent = msg;
   el.className   = 'status-bar' + (type ? ' '+type : '');
 }
-const BUILD_VERSION = 'SELLER24 Premium Compact UI 1.3.6 TEST';
+const BUILD_VERSION = 'SELLER24 Premium Compact UI 1.3.7 TEST';
 function showWarnings(){const el=document.getElementById('test-warnings');if(el)el.textContent=[...dataWarnings].join('\n');}
 function log(msg){
   const b=document.getElementById('debug-box');if(!b)return;
