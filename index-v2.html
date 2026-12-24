@@ -180,6 +180,13 @@ td.slot.current-lead-slot{background:var(--blue-100)}
 /* ── Debug ── */
 .debug-box{margin-top:14px;background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:12px 16px;font-size:11px;color:var(--ink-500);line-height:1.9;display:none;font-family:'Inter'}
 .loader{text-align:center;padding:44px;color:var(--ink-500)}
+
+.s24-assign{border:0;border-radius:8px;background:#6366f1;color:white;font:600 12px Manrope,system-ui;padding:9px 13px;cursor:pointer;white-space:nowrap}.s24-assign:hover{background:#5154d9}.s24-assign:disabled{opacity:.5;cursor:default}
+#view-decomp>.section-title{display:none}#view-decomp .breakdown-switch{margin:0 0 14px;padding:4px;display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:9px}#view-decomp .bd-lbl{display:none}#view-decomp .bd-btn{margin:0;border:0;border-radius:6px;padding:8px 14px}
+#view-decomp .s24-decomp-kpis{grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+#view-decomp .s24-kpi{min-height:110px;padding:15px 16px}
+.dec-progress{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}.dec-progress:empty{display:none}.dec-progress-card,.dec-panel{background:var(--white);border:1px solid var(--line);border-radius:12px;overflow:hidden}.dec-progress-card{padding:14px 16px}.dec-progress-top,.dec-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:650}.dec-progress-top strong{font-size:20px}.dec-progress-track{height:7px;border-radius:10px;background:var(--bg);margin:12px 0 6px;overflow:hidden}.dec-progress-track span{height:100%;display:block;background:var(--st-done);border-radius:10px}.dec-progress-card small,.dec-panel-head small{color:var(--ink-500);font-size:11px;font-weight:400}.dec-panel{margin-bottom:14px}.dec-panel-head{padding:14px 16px;border-bottom:1px solid var(--line);font-size:14px;color:var(--ink-900)}.dec-panel-head span{display:flex;align-items:center;gap:8px}.dec-panel-head span:before{content:"";height:8px;width:8px;border-radius:50%;background:var(--primary)}.dec-panel.tm .dec-panel-head span:before{background:var(--st-done)}.dec-panel.own .dec-panel-head span:before{background:var(--st-own)}.dec-panel .an-scroll{max-height:420px;overflow:auto}.dec-panel .rep-t{margin:0;border:0;border-radius:0}.dec-panel .rep-t td,.dec-panel .rep-t th{padding:9px 12px;white-space:nowrap;min-width:76px}.dec-panel .rep-t td:first-child,.dec-panel .rep-t th:first-child{min-width:230px;white-space:normal;position:sticky;left:0;z-index:2;background:var(--white)}.dec-panel .rep-t th:first-child{z-index:4;background:var(--bg)}.dec-panel .rep-t th{position:sticky;top:0;z-index:3}.dec-panel .rep-t td:last-child,.dec-panel .rep-t th:last-child{font-weight:700}.s24-decomp-note:not(:empty){padding:10px 12px;margin:10px 0;border:1px solid var(--line);border-radius:8px;background:var(--bg)}.s24-loading-note{padding:24px;text-align:center;color:var(--ink-500)}.s24-load-error{padding:18px;border:1px solid var(--line);border-radius:9px;color:var(--ink-700)}
+@media(max-width:800px){.dec-progress{grid-template-columns:1fr}}
 </style>
 
 <style id="premium-style">
@@ -316,7 +323,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </div>
 <div class="topbar">
   <div class="s24-test">ТЕСТ · Только просмотр · Доступные текущему сотруднику данные <span id="session-user"></span></div>
-  <div class="s24-heading"><strong id="premium-title">Шахматка встреч</strong><div class="s24-heading-actions"><div class="s24-mode" id="s24-mode" aria-label="Вид отображения"><button class="active" data-mode="calendar" onclick="setGridMode('calendar',this)">Шахматка</button><button data-mode="list" onclick="setGridMode('list',this)">Список</button><button data-mode="summary" onclick="setGridMode('summary',this)">Сводка</button></div><button class="btn-refresh s24-refresh" onclick="reloadAll()" title="Обновить данные">↻ Обновить</button></div></div>
+  <div class="s24-heading"><strong id="premium-title">Шахматка встреч</strong><div class="s24-heading-actions"><button type="button" class="s24-assign" id="s24-assign" onclick="openDraftMeeting()">＋ Назначить встречу</button><div class="s24-mode" id="s24-mode" aria-label="Вид отображения"><button class="active" data-mode="calendar" onclick="setGridMode('calendar',this)">Шахматка</button><button data-mode="list" onclick="setGridMode('list',this)">Список</button><button data-mode="summary" onclick="setGridMode('summary',this)">Сводка</button></div><button class="btn-refresh s24-refresh" onclick="reloadAll()" title="Обновить данные">↻ Обновить</button></div></div>
   <div class="s24-kpis" id="s24-grid-kpis" aria-label="Показатели встреч"></div>
   <div class="s24-toolbar">
    <div class="s24-time">
@@ -399,8 +406,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       </div></div>
     </div>
     <!-- Декомпозиция -->
-    <div id="decomp-report"><div class="s24-kpis s24-decomp-kpis" id="s24-decomp-kpis"></div><div class="s24-decomp-note" id="s24-decomp-note"></div>
-      <div class="analytics"><div class="an-scroll" id="decomp-table">
+    <div id="decomp-report"><div class="s24-kpis s24-decomp-kpis" id="s24-decomp-kpis"></div><div id="s24-decomp-progress" class="dec-progress"></div><div class="s24-decomp-note" id="s24-decomp-note" role="status"></div>
+      <div class="dec-sections"><div id="decomp-table">
         <div style="text-align:center;color:#aaa;padding:16px">Загрузка...</div>
       </div></div>
     </div>
@@ -465,7 +472,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <div class="modal-btns">
       <button class="btn-del" id="btn-del" style="display:none" onclick="deleteEntry()">Удалить</button>
-      <button class="btn-cancel-m" onclick="closeModal()">Отмена</button>
+      <button class="btn-cancel-m" onclick="closeModal()">Закрыть</button><button type="button" class="s24-assign" id="draft-preview" style="display:none" onclick="previewDraft()">Проверить форму</button>
       <button hidden disabled style="display:none" class="btn-save" id="btn-save" onclick="saveEntry()">Сохранить</button>
     </div>
   </div>
@@ -653,7 +660,7 @@ async function apiPage(method, params = {}) {
   const r = await fetch('/api/read', {
     method: 'POST', credentials: 'same-origin', cache: 'no-store',
     headers: {'Content-Type':'application/json','X-Seller24-Session':BOOT.csrf},
-    body: JSON.stringify({method,params})
+    body: JSON.stringify({method,params}), signal:AbortSignal.timeout(24000)
   });
   const d = await r.json();
   if (r.status === 401 && !/insufficient_scope|invalid_scope|access_denied|permission|forbidden/i.test(String(d.error||''))) {
@@ -662,10 +669,15 @@ async function apiPage(method, params = {}) {
     throw new Error('Сессия истекла');
   }
   if(sessionExpired)throw new Error('Сессия истекла');
-  if (!r.ok || d.error) { const msg=/insufficient_scope|invalid_scope/i.test(String(d.error||''))?'Недостаточно прав приложения для '+method:(d.message||d.error||('HTTP '+r.status)); dataWarnings.add(method+': '+msg); showWarnings(); throw new Error(msg); }
+  if (!r.ok || d.error) { const msg=/insufficient_scope|invalid_scope/i.test(String(d.error||''))?'Недостаточно прав приложения для '+method:(d.message||d.error||('HTTP '+r.status)); if(method!=='entity.item.get'){dataWarnings.add(method+': '+msg); showWarnings();} const err=new Error(msg);err.status=r.status;err.code=d.error;throw err; }
   return d;
 }
-async function apiOne(method, params = {}) { return (await apiPage(method,params)).result; }
+const metaPending=new Map();
+async function apiOne(method, params = {}) {
+  if(!['crm.lead.fields','crm.deal.fields'].includes(method))return (await apiPage(method,params)).result;
+  if(metaPending.has(method))return metaPending.get(method);
+  const p=apiPage(method,params).then(d=>d.result).finally(()=>metaPending.delete(method));metaPending.set(method,p);return p;
+}
 async function apiAll(method, params = {}) {
   const all=[]; let start=0;
   do {
@@ -1017,15 +1029,19 @@ function onSegmentFilterChange() {
 // ════════════════════════════════════════════════
 //  ЛИДЫ → ВСТРЕЧИ
 // ════════════════════════════════════════════════
+const entryPending=new Map();
 async function loadEntries(from,to,force=false){
+  const key=from+'_'+to;if(entryPending.has(key))return entryPending.get(key);
+  const p=loadEntriesImpl(from,to,force).finally(()=>entryPending.delete(key));entryPending.set(key,p);return p;
+}
+async function loadEntriesImpl(from,to,force=false){
   if(!DF || !DF.date) throw new Error('Не определено поле даты встречи в сделках');
   const key='combined_'+from+'_'+to;
   const cached=!force&&cacheGet(key,90000);
   if(cached) return cached;
   const SELECT=['ID','TITLE','STATUS_ID','SOURCE_ID','ASSIGNED_BY_ID','CREATED_BY_ID',F.manager,F.date,F.status,F.tm,F.tmqual,F.segment,F.journal,F.calId];
-  const items=await apiAll('crm.lead.list',{filter:{['>='+F.date]:from+'T00:00:00',['<='+F.date]:to+'T23:59:59'},select:SELECT,order:{[F.date]:'ASC'}});
+  const [items,deals]=await Promise.all([apiAll('crm.lead.list',{filter:{['>='+F.date]:from+'T00:00:00',['<='+F.date]:to+'T23:59:59'},select:SELECT,order:{[F.date]:'ASC'}}),loadDealEntries(from,to)]);
   const leads=items.filter(it=>{const d=String(it[F.date]||'').slice(0,10);return d>=from&&d<=to;}).map(mapLead);
-  const deals=await loadDealEntries(from,to);
   const converted=new Set(deals.map(d=>d.leadId).filter(Boolean));
   const result=[...leads.filter(l=>!l.converted&&!converted.has(l.id)),...deals];
   cacheSet(key,result);return result;
@@ -1552,6 +1568,7 @@ function premiumCurrentStats(data){
 }
 function updatePremiumToolbar(){
   const isDecomp=currentView==='decomp',periods=document.getElementById('period-tabs');
+  document.getElementById('s24-assign').style.display=currentView==='grid'?'':'none';
   document.getElementById('s24-mode').style.display=currentView==='grid'?'flex':'none';
   document.getElementById('s24-grid-kpis').style.display=currentView==='grid'?'grid':'none';
   document.getElementById('s24-search-box').style.display=isDecomp?'none':'flex';
@@ -1574,7 +1591,7 @@ function updatePremiumToolbar(){
 function premiumFiltersChanged(){activeSegmentId=premiumFilterValue('segment-filter');renderGrid();if(currentView==='report')renderAnalytics();if(currentView==='decomp')renderDecomp().catch(e=>{document.getElementById('decomp-table').textContent=e.message;});}
 function premiumSearchChanged(){clearTimeout(searchTimer);searchTimer=setTimeout(()=>{renderGrid();if(currentView==='report')renderAnalytics()},120);}
 function resetPremiumFilters(){for(const id of ['mgr-filter','segment-filter','s24-status-filter','s24-tm-filter','s24-search'])document.getElementById(id).value='';premiumFiltersChanged();}
-function shiftPremiumPeriod(direction){if(loadingData||sessionExpired)return;const p=currentView==='decomp'?'month':period;if(p==='month'||p==='quarter'){currentDate=new Date(currentDate.getFullYear(),currentDate.getMonth()+direction*(p==='quarter'?3:1),1,12)}else{currentDate=addDays(currentDate,direction*(p==='week'?7:1));}document.getElementById('date-pick').value=dateKey(currentDate);loadData();}
+function shiftPremiumPeriod(direction){if(loadingData||sessionExpired)return;const p=currentView==='decomp'?'month':period;if(p==='month'||p==='quarter'){currentDate=new Date(currentDate.getFullYear(),currentDate.getMonth()+direction*(p==='quarter'?3:1),1,12)}else{currentDate=addDays(currentDate,direction*(p==='week'?7:1));}document.getElementById('date-pick').value=dateKey(currentDate);if(currentView==='decomp'){updatePremiumToolbar();initDecompView().catch(e=>{document.getElementById('decomp-table').textContent=e.message;});}else loadData();}
 function setGridMode(mode,el){if(!['calendar','list','summary'].includes(mode))return;gridMode=mode;document.querySelectorAll('#s24-mode button').forEach(b=>{b.classList.toggle('active',b.dataset.mode===mode);b.setAttribute('aria-pressed',String(b.dataset.mode===mode))});renderGrid();}
 function premiumEntryCss(e){return e.autoCancel?'s-cancel':(e.status==='assigned'&&e.source==='own'?'s-own':CSS[e.status]||'s-assigned');}
 function premiumEntryAttributes(e){return `data-entry="${escapeHtml(e.id)}" data-entity="${escapeHtml(e.entity)}" data-mgr="${escapeHtml(e.mgr)}" data-slot="${escapeHtml(e.slot)}" data-date="${escapeHtml(e.date)}"`;}
@@ -1583,6 +1600,10 @@ function renderGrid(){
   updatePremiumToolbar();
   const dates=getDates(),data=premiumEntries(),tbl=document.getElementById('grid'),wrap=document.querySelector('.grid-wrap');
   document.getElementById('grid-loader').style.display='none';tbl.style.display='';wrap.style.display='';
+  if(!gridDataReady||loadedGridKey!==gridKey()){
+    tbl.style.display='none';const loader=document.getElementById('grid-loader');loader.style.display='block';loader.textContent=loadingData?'Загрузка встреч…':'Данные встреч не загружены. Нажмите «Обновить».';
+    document.getElementById('s24-grid-kpis').innerHTML=premiumCards(['Всего встреч','Назначено','Проведено','Переносы','Отменено'].map(x=>[x,'—','var(--primary)']));return;
+  }
   const count=premiumCurrentStats(data);
   document.getElementById('s24-grid-kpis').innerHTML=premiumCards([['Всего встреч',data.length,'var(--primary)'],['Назначено',count.assigned||0,'var(--st-assigned)',`Подтверждено: ${count.confirmed||0}`],['Проведено',count.done||0,'var(--st-done)'],['Переносы',count.moved||0,'var(--st-moved)'],['Отменено',count.cancel||0,'var(--st-cancel)',`Отдано в ТМ: ${count.given_tm||0}`]]);
   const mgrList=getFilteredManagers().slice(),known=new Set(mgrList.map(m=>String(m.id)));
@@ -1770,6 +1791,7 @@ function sumCounters(list) {
 function renderAnalytics() {
   const wrap = document.getElementById('analytics-table');
   if (!wrap) return;
+  if(!gridDataReady||loadedGridKey!==gridKey()){document.getElementById('funnel-summary').innerHTML='';wrap.textContent='Данные встреч пока не загружены.';return;}
   const ds      = getDates().map(dateKey);
   const entries = allEntries.filter(e => ds.includes(e.date) && premiumMatch(e));   // все встречи за период
   const groups  = getReportGroups();
@@ -1785,12 +1807,12 @@ function renderAnalytics() {
   const pct  = (n, d) => d ? Math.round(n / d * 100) + '%' : '—';
   const days = (sum, n) => n ? (sum / n).toFixed(1).replace('.', ',') + ' дн' : '—';
   const delta = (cur, prev) => {
-    if (!prev && !cur) return '';
+    if (!prevReady || (!prev && !cur)) return '';
     const d = cur - prev;
     if (d === 0) return `<span class="dlt dlt-flat">→ 0</span>`;
     return `<span class="dlt ${d>0?'dlt-up':'dlt-down'}">${d>0?'▲':'▼'} ${Math.abs(d)}</span>`;
   };
-  const deltaPP = (cur, prev) => { // разница в процентных пунктах
+  const deltaPP = (cur, prev) => { if(!prevReady)return ''; // разница в процентных пунктах
     const d = Math.round(cur*100) - Math.round(prev*100);
     if (d === 0) return `<span class="dlt dlt-flat">→ 0 п.п.</span>`;
     return `<span class="dlt ${d>0?'dlt-up':'dlt-down'}">${d>0?'▲':'▼'} ${Math.abs(d)} п.п.</span>`;
@@ -1948,7 +1970,12 @@ function monthWorkdays(d){ const [s,e]=monthRange(d); const arr=[]; for(let x=ne
 function workdaysInMonth(d){ return monthWorkdays(d).length; }
 // "Сделок пришло" за месяц = число сделок (crm.deal), созданных в месяце.
 // Это плановое кол-во назначенных встреч (общий план на весь ОП).
+const arrivedPending=new Map();
 async function getDealsArrived(mk){
+  if(arrivedPending.has(mk))return arrivedPending.get(mk);
+  const p=getDealsArrivedImpl(mk).finally(()=>arrivedPending.delete(mk));arrivedPending.set(mk,p);return p;
+}
+async function getDealsArrivedImpl(mk){
   if(dealsArrivedCache[mk] !== undefined) return dealsArrivedCache[mk];
   const [s,e] = monthRange(new Date(mk+'-01T12:00:00'));
   try{
@@ -1956,7 +1983,7 @@ async function getDealsArrived(mk){
       filter: { '>=DATE_CREATE': dateKey(s)+'T00:00:00', '<=DATE_CREATE': dateKey(e)+'T23:59:59' },
       select: ['ID'],
     });
-    const total = (d0 && d0.total != null) ? d0.total : (Array.isArray(d0.result) ? d0.result.length : 0);
+    const total = d0 && d0.total != null ? Number(d0.total) : (Array.isArray(d0.result)&&d0.next==null?d0.result.length:null);if(total===null||!Number.isSafeInteger(total)||total<0)return null;
     dealsArrivedCache[mk] = total;
     log('📥 Сделок пришло за ' + mk + ': ' + total);
     return total;
@@ -1965,24 +1992,28 @@ async function getDealsArrived(mk){
 // ── Хранилище планов: B24 entity API + фолбэк в localStorage ──
 const PLAN_ENTITY = 'sh_plans_v1';
 async function ensurePlanEntity(){planStorageMode='b24';}
+let planKey='',planDenied=false;const planPending=new Map();
 async function loadPlanForMonth(mk){
-  planMonth=null;
-  try {
-    const items=await apiAll('entity.item.get',{ENTITY:PLAN_ENTITY});
-    const item=items.find(it=>String(it.NAME)==='PLAN|'+mk);
-    if(item){const p=JSON.parse(item.DETAIL_TEXT||'{}');
-      const cr=Number(p.cr), workdays=Number(p.workdays);
-      if(Number.isFinite(cr)&&cr>=0&&cr<=100&&Number.isInteger(workdays)&&workdays>=1&&workdays<=31)planMonth={cr,workdays};
-    }
-    planStorageMode=planMonth?'b24':'estimate';
-  }catch(e){planStorageMode='estimate';log('План Б24 недоступен: '+e.message);}
-  if(!planMonth)planMonth={cr:75,workdays:workdaysInMonth(currentDate)};
+  if(planKey===mk&&planMonth)return;
+  if(!planPending.has(mk)){
+    const task=(async()=>{let value=null,mode='estimate',reason='Сохранённый план не найден.';
+      if(!planDenied){try{
+        const items=await apiAll('entity.item.get',{ENTITY:PLAN_ENTITY});
+        const item=items.find(it=>String(it.NAME)==='PLAN|'+mk);
+        if(item){const p=JSON.parse(item.DETAIL_TEXT||'{}'),cr=Number(p.cr),workdays=Number(p.workdays);if(Number.isFinite(cr)&&cr>=0&&cr<=100&&Number.isInteger(workdays)&&workdays>=1&&workdays<=31){value={cr,workdays};mode='b24';reason='';}}
+      }catch(e){if(e.status===403)planDenied=true;reason='Хранилище планов недоступно.';}}
+      else reason='Нет доступа к хранилищу планов Б24.';
+      return {value:value||{cr:75,workdays:workdaysInMonth(new Date(mk+'-01T12:00:00'))},mode,reason};
+    })().finally(()=>planPending.delete(mk));planPending.set(mk,task);
+  }
+  const r=await planPending.get(mk);if(monthKeyOf(currentDate)!==mk||sessionExpired)return;
+  planMonth=r.value;planStorageMode=r.mode;planReason=r.reason;planKey=mk;
 }
+let planReason='';
 async function savePlanMonth(){throw new Error('Только чтение');}
 async function initDecompView(){
   if(!planStorageMode) await ensurePlanEntity();
-  await loadPlanForMonth(monthKeyOf(currentDate));
-  if(decompSub === 'plans') renderPlans(); else renderDecomp();
+  if(decompSub === 'plans'){await loadPlanForMonth(monthKeyOf(currentDate));renderPlans();} else await renderDecomp();
 }
 function setDecompSub(sub, el){
   decompSub = sub;
@@ -1990,7 +2021,7 @@ function setDecompSub(sub, el){
   document.getElementById('ds-plans').classList.toggle('active',  sub === 'plans');
   document.getElementById('decomp-report').style.display = sub === 'report' ? '' : 'none';
   document.getElementById('decomp-plans').style.display  = sub === 'plans'  ? '' : 'none';
-  if(sub === 'plans') renderPlans(); else renderDecomp();
+  initDecompView().catch(e=>{document.getElementById('decomp-table').textContent=e.message;});
   setTimeout(fitBX24Window, 60);
 }
 function renderPlans(){
@@ -2032,23 +2063,24 @@ function savePlanFromForm(){
     renderDecomp();
   });
 }
+let decompRenderId=0;
 async function renderDecomp(){
   const wrap = document.getElementById('decomp-table'); if(!wrap) return;
-  document.getElementById('s24-decomp-kpis').innerHTML='';document.getElementById('s24-decomp-note').textContent='';
-  const mk = monthKeyOf(currentDate);
-  const lbl = document.getElementById('decomp-month-lbl');
-  if(lbl) lbl.textContent = '· ' + currentDate.toLocaleDateString('ru-RU', {month:'long', year:'numeric'});
-  wrap.innerHTML = '<div style="text-align:center;color:#aaa;padding:16px">Загрузка...</div>';
-  if(decompMonthKey !== mk){
-    const [s,e] = monthRange(currentDate);
-    try{ decompEntries = await loadEntries(dateKey(s), dateKey(e)); }catch(err){ wrap.textContent='Данные встреч недоступны: '+err.message; return; }
-    await loadPlanForMonth(mk);
-    decompMonthKey = mk;
-  } else if(!planMonth){
-    await loadPlanForMonth(mk);
+  const mk=monthKeyOf(currentDate),requestId=++decompRenderId;
+  const [s,e]=monthRange(currentDate);
+  document.getElementById('s24-decomp-kpis').innerHTML='';
+  document.getElementById('s24-decomp-progress').innerHTML='';
+  document.getElementById('s24-decomp-note').textContent='Загружаем данные месяца…';
+  wrap.innerHTML='<div class="s24-loading-note">Загрузка плана и встреч…</div>';
+  const entriesTask=decompMonthKey===mk?Promise.resolve(decompEntries):loadEntries(dateKey(s),dateKey(e));
+  const results=await Promise.allSettled([entriesTask,loadPlanForMonth(mk),getDealsArrived(mk)]);
+  if(requestId!==decompRenderId||monthKeyOf(currentDate)!==mk||sessionExpired)return;
+  const dealsArrived=results[2].status==='fulfilled'?results[2].value:null;
+  if(results[0].status!=='fulfilled'||dealsArrived===null){
+    wrap.textContent='Расчёт недоступен: не удалось получить встречи или число сделок. Обновите данные.';
+    document.getElementById('s24-decomp-note').textContent='Нет подтверждённых данных; нулевые значения не подставляются.';return;
   }
-  const dealsArrived = await getDealsArrived(mk);
-  if(dealsArrived===null){wrap.textContent="Данные сделок недоступны; отчёт не рассчитан.";return;}
+  decompEntries=results[0].value;decompMonthKey=mk;
   const days = monthWorkdays(currentDate);
   const today = new Date(); today.setHours(23,59,59,999);
   const dayIndex = {}; days.forEach((d,i) => dayIndex[dateKey(d)] = i);
@@ -2068,6 +2100,10 @@ async function renderDecomp(){
   const tmFact=relevant.filter(e=>e.source==='tm'),tmDone=doneRelevant.filter(e=>e.source==='tm');
   document.getElementById('s24-decomp-kpis').innerHTML=premiumCards([['План назначено',planAssignedTotal,'var(--primary)','Весь ОП · сделок пришло'],['План проведено',planDoneTotal,'var(--st-done)',`Целевой CR: ${cr}%`],['Факт от ТМ',`${tmDone.length} / ${tmFact.length}`,'var(--st-assigned)','Проведено / назначено на сегодня'],['CR от ТМ',tmFact.length?Math.round(tmDone.length/tmFact.length*100)+'%':'—','var(--st-done)','На сегодня']]);
   document.getElementById('s24-decomp-note').textContent=(planStorageMode==='b24'?'План из Б24 · только чтение':'Расчётный план (75% CR), не сохранён')+' · План общий для ОП; факт ограничен текущими правами и фильтром менеджеров.';
+  const ownFact=relevant.filter(e=>e.source==='own'),ownDone=doneRelevant.filter(e=>e.source==='own');
+  const progress=(label,n,total)=>{const p=total?Math.round(n/total*100):null;return '<div class="dec-progress-card"><div class="dec-progress-top"><span>'+label+'</span><strong>'+(p===null?'—':p+'%')+'</strong></div><div class="dec-progress-track"><span style="width:'+Math.min(100,p||0)+'%"></span></div><small>'+n+' / '+total+' · к плану месяца</small></div>'};
+  document.getElementById('s24-decomp-progress').innerHTML=progress('Назначено от ТМ',tmFact.length,planAssignedTotal)+progress('Проведено от ТМ',tmDone.length,planDoneTotal);
+  document.getElementById('s24-decomp-note').textContent+=(planReason?' '+planReason:'')+' Свои: '+ownDone.length+' проведено / '+ownFact.length+' назначено.';
   const fmtCol = d => String(d.getDate()).padStart(2,'0') + '.' + String(d.getMonth()+1).padStart(2,'0');
   const pctv = (n,dn) => dn ? Math.round(n/dn*100) + '%' : '';
   const isFuture = d => d.getTime() > today.getTime();
@@ -2144,7 +2180,18 @@ async function renderDecomp(){
     });
   });
   html += '</tbody></table>';
-  wrap.innerHTML = html;
+  const parsed=document.createElement('template');parsed.innerHTML=html;const table=parsed.content.querySelector('table');
+  wrap.replaceChildren();let body=null;let i=0;
+  for(const row of table.tBodies[0].rows){
+    if(row.classList.contains('sec-row')){
+      const section=document.createElement('section');section.className='dec-panel '+(['plan','tm','own'][i]||'');
+      const header=document.createElement('div');header.className='dec-panel-head';
+      const title=document.createElement('span');title.textContent=['План отдела продаж','Факт · встречи от ТМ','Факт · собственные встречи'][i]||row.textContent;
+      const note=document.createElement('small');note.textContent=i===0?'CR '+cr+'% · '+(planStorageMode==='b24'?'План Б24':'Расчётный план'):'По рабочим дням';
+      header.append(title,note);section.append(header);
+      const scroll=document.createElement('div');scroll.className='an-scroll';const part=table.cloneNode(false);part.append(table.tHead.cloneNode(true));body=part.createTBody();scroll.append(part);section.append(scroll);wrap.append(section);i++;
+    }else if(body)body.append(row.cloneNode(true));
+  }
   setTimeout(fitBX24Window, 50);
 }
 // ════════════════════════════════════════════════
@@ -2229,7 +2276,26 @@ function openEntityCard() {
   const path = (modalEntityType === 'deal' ? '/crm/deal/details/' : '/crm/lead/details/') + modalEntityId + '/';
   openEntityPath(path);
 }
+function openDraftMeeting(){
+  if(sessionExpired)return;
+  const mgr=premiumFilterValue('mgr-filter')||managers[0]?.id||'';
+  document.getElementById('m-mgr').innerHTML='<option value="">Выберите менеджера</option>'+buildMgrOptions(managers,mgr);
+  document.getElementById('m-tm').innerHTML='<option value="">Выберите ТМ</option>'+tms.map(t=>'<option value="'+escapeHtml(t.id)+'">'+escapeHtml(t.name)+'</option>').join('');
+  document.getElementById('m-segment').innerHTML='<option value="">— не указана —</option>'+segmentFieldItems.map(i=>'<option value="'+escapeHtml(i.id)+'">'+escapeHtml(i.label)+'</option>').join('');
+  document.getElementById('m-tmqual').innerHTML='<option value="">— не указан —</option>'+tmqualItems.map(i=>'<option value="'+escapeHtml(i.id)+'">'+escapeHtml(i.label)+'</option>').join('');
+  document.getElementById('modal-title').textContent='Назначить встречу · тест';
+  document.getElementById('m-date').value=dateKey(currentDate);document.getElementById('m-time').value='09:00';document.getElementById('m-client').value='';document.getElementById('m-source').value='tm';document.getElementById('m-status').value='assigned';
+  document.getElementById('lead-id-info').style.display='none';document.getElementById('btn-del').style.display='none';modalEntityId=null;editId=null;
+  applyEditableState(true);document.getElementById('btn-save').style.display='none';document.getElementById('draft-preview').style.display='';
+  const note=document.getElementById('readonly-note');note.style.display='block';note.textContent='Тест формы: заполнение и проверка без сохранения в CRM.';
+  toggleTM();applyStatusColor();updateDateTimePreview();document.getElementById('modal-bg').classList.add('open');
+}
+function previewDraft(){
+  const v=id=>document.getElementById(id).value;const note=document.getElementById('readonly-note');
+  note.textContent=(!v('m-client').trim()||!v('m-mgr')||!v('m-date')||!v('m-time')||(v('m-source')==='tm'&&!v('m-tm')))?'Заполните клиента, менеджера, дату, время и ТМ (если применимо).':'Форма заполнена. Встреча не сохранена: действует режим только чтения.';
+}
 function openModal(id, mgrId, slot, date, entity) {
+  document.getElementById('draft-preview').style.display='none';document.getElementById('readonly-note').textContent='Тестовый режим — доступен только просмотр.';
   if (!id) return;
   log('🖱️ openModal: id=' + id + ', mgr=' + mgrId + ', slot=' + slot + ', date=' + date);
   editId = id; modalMgr = mgrId; modalSlot = slot; modalDate = date;
@@ -2370,8 +2436,9 @@ function setView(v) {
   document.getElementById('vs-decomp').classList.toggle('active', v === 'decomp');
 
   updatePremiumToolbar();
-  if (v === 'grid') renderGrid();
-  else if (v === 'report') renderAnalytics();
+  if(v!=='decomp'&&!loadingData&&loadedGridKey!==gridKey()){loadData();}
+  else if (v === 'grid') renderGrid();
+  else if (v === 'report') {renderAnalytics();loadReportComparison();}
   else if (v === 'decomp') initDecompView().catch(e=>{document.getElementById('decomp-table').textContent=e.message;});
   setTimeout(fitBX24Window, 60);
 }
@@ -2398,7 +2465,7 @@ function onDateChange() {
   const dp = document.getElementById('date-pick');
   if (dp.value) currentDate = new Date(dp.value + 'T12:00:00');
   updatePremiumToolbar();
-  loadData();
+  if(currentView==='decomp')initDecompView().catch(e=>{document.getElementById('decomp-table').textContent=e.message;});else loadData();
 }
 function onRangeChange() {
   const f = document.getElementById('date-from').value;
@@ -2415,19 +2482,30 @@ function setStatus(msg, type='') {
   el.textContent = msg;
   el.className   = 'status-bar' + (type ? ' '+type : '');
 }
-const BUILD_VERSION = 'SELLER24 Premium Compact UI 2026-12-24 TEST';
+const BUILD_VERSION = 'SELLER24 Premium Compact UI 1.3.6 TEST';
 function showWarnings(){const el=document.getElementById('test-warnings');if(el)el.textContent=[...dataWarnings].join('\n');}
 function log(msg){
   const b=document.getElementById('debug-box');if(!b)return;
   // Не выводим журналы CRM в интерфейс тестовой версии.
 }
 let usersLoaded = false;
-let loadingData=false;
+let loadingData=false,gridDataReady=false,loadedGridKey='',prevReady=false,prevLoadingKey='',prevLoadedKey='';
+const gridKey=()=>{const d=getDates();return dateKey(d[0])+'_'+dateKey(d[d.length-1]);};
+async function loadReportComparison(){
+  if(!gridDataReady||loadingData||sessionExpired)return;
+  const pv=getPrevDates(),key=dateKey(pv[0])+'_'+dateKey(pv[pv.length-1]);
+  if(prevLoadedKey===key||prevLoadingKey===key)return;
+  prevLoadingKey=key;prevReady=false;renderAnalytics();
+  try{const entries=await loadEntries(dateKey(pv[0]),dateKey(pv[pv.length-1]));if(prevLoadingKey!==key)return;prevEntries=entries;prevLoadedKey=key;prevReady=true;}
+  catch(e){if(prevLoadingKey===key){prevReady=false;dataWarnings.add('Сравнение с предыдущим периодом недоступно.');showWarnings();}}
+  finally{if(prevLoadingKey===key){prevLoadingKey='';if(currentView==='report')renderAnalytics();}}
+}
+
 async function loadData(forceReloadUsers=false) {
-  if(loadingData)return;loadingData=true;
+  if(loadingData)return;loadingData=true;gridDataReady=false;
   const controls=[...document.querySelectorAll('.topbar button,.topbar input,.topbar select')].filter(el=>!el.disabled);controls.forEach(el=>el.disabled=true);
   setStatus('Загрузка...', 'loading');
-  if (forceReloadUsers) {decompMonthKey = '';sessionCache.clear();dealsArrivedCache={};}   // заставить декомпозицию перечитать месяц
+  if (forceReloadUsers) {decompMonthKey = '';planKey='';planDenied=false;sessionCache.clear();dealsArrivedCache={};}   // заставить декомпозицию перечитать месяц
   const dates = getDates();
   const from  = dateKey(dates[0]);
   const to    = dateKey(dates[dates.length - 1]);
@@ -2445,16 +2523,7 @@ async function loadData(forceReloadUsers=false) {
     } else {
       allEntries = (await loadEntries(from, to, forceReloadUsers)) || [];
     }
-    // Предыдущий период — для стрелок динамики в отчёте (фоново, не критично).
-    try {
-      const pv = getPrevDates();
-      const pf = dateKey(pv[0]);
-      const pt = dateKey(pv[pv.length - 1]);
-      prevEntries = (await loadEntries(pf, pt, forceReloadUsers)) || [];
-    } catch (e) {
-      prevEntries = [];
-      dataWarnings.add('Предыдущий период не загружен — динамика может быть неполной.');showWarnings();
-    }
+    prevEntries=[];prevReady=false;prevLoadedKey='';prevLoadingKey='';
     if (currentLeadId) {
       try {
         const lead = await apiOne('crm.lead.get', { id: parseInt(currentLeadId) });
@@ -2515,7 +2584,7 @@ async function loadData(forceReloadUsers=false) {
         log('⚠️ Ошибка получения лида: ' + e.message);
       }
     }
-    setStatus('Обновлено ' + new Date().toLocaleTimeString('ru-RU'));
+    gridDataReady=true;loadedGridKey=gridKey();setStatus('Обновлено ' + new Date().toLocaleTimeString('ru-RU'));
   } catch (e) {
     setStatus('Ошибка: ' + e.message, 'error');
     log('❌ loadData: ' + e.message);
@@ -2525,8 +2594,8 @@ async function loadData(forceReloadUsers=false) {
     document.getElementById('grid-loader').style.display = 'none';
     document.getElementById('grid').style.display = '';
     renderGrid();
-    renderAnalytics();
-    if (currentView === 'decomp') renderDecomp().catch(e=>{document.getElementById('decomp-table').textContent=e.message;});
+    if(currentView==='report'){renderAnalytics();loadReportComparison();}
+    if (currentView === 'decomp') initDecompView().catch(e=>{document.getElementById('decomp-table').textContent=e.message;});
   }
 }
 function clearLead() {
@@ -2766,7 +2835,6 @@ async function reloadAll() {
   await Promise.all([
     loadSegmentField(true),
     loadSegmentDepartments(true),
-    loadUsers(true),
   ]);
   await loadData(true);
   fillSegmentFilterSelect();
@@ -2787,9 +2855,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.getElement
     currentUserId=String(me.ID);
     document.getElementById('session-user').textContent=' · '+[me.NAME,me.LAST_NAME].filter(Boolean).join(' ');
     document.getElementById('placement-banner').style.display='none';
-    await Promise.all([loadSegmentField(),loadSegmentDepartments(),loadLeadSources(),loadDealFields()]);
+    await Promise.all([loadSegmentField(),loadDealFields(),loadUsers()]); usersLoaded=managers.length>0;
     fillSegmentFilterSelect();
-    await loadData(true);
+    await loadData(false);
+    if(!sessionExpired)Promise.all([loadSegmentDepartments(),loadLeadSources()]).then(()=>{if(sessionExpired)return;fillSegmentFilterSelect();if(currentView==='grid')renderGrid();if(currentView==='report')renderAnalytics();});
   }catch(e){document.getElementById('grid-loader').textContent='Ошибка подключения: '+e.message;setStatus('Ошибка: '+e.message,'error');}
 })();
 
