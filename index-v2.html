@@ -269,6 +269,9 @@ body[data-s24-view="decomp"] .main{background:var(--bg);min-height:75vh}
 </style>
 
 <style id="meeting-logic-v138">.cell.s-overdue,.s24-pill.s-overdue{background:#fff1df!important;color:#934d12!important;border-left-color:#d97706!important}.cell.s-unknown,.s24-pill.s-unknown{background:#e5e7eb!important;color:#475569!important;border-left-color:#94a3b8!important}body.premium-dark .cell.s-overdue,body.premium-dark .s24-pill.s-overdue{background:#4b3423!important;color:#facc92!important}body.premium-dark .cell.s-unknown,body.premium-dark .s24-pill.s-unknown{background:#383d48!important;color:#d5d9e3!important}</style>
+<style id="test-meeting-v139">
+.s24-click-slot{position:relative}.s24-add-slot{display:flex;align-items:center;justify-content:center;min-height:44px;width:100%;border:1px dashed transparent;border-radius:6px;background:transparent;color:var(--ink-500);font-size:20px;cursor:pointer;opacity:.5}.s24-click-slot:hover .s24-add-slot,.s24-add-slot:focus-visible{opacity:1;color:var(--primary);background:var(--blue-50);border-color:var(--primary)}.s24-click-slot.empty .s24-add-slot{min-height:52px}.cell.s24-test-meeting{outline:1px dashed currentColor;outline-offset:-2px}.s24-local-message:not([hidden]){padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin-bottom:10px;color:var(--ink-700);background:var(--bg);font-size:12px}.s24-local-message[hidden]{display:none}
+</style>
 <!-- Embedded Manrope font: Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -381,7 +384,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <span id="placement-status" style="margin-left:8px"></span>
 </div>
 <div class="topbar">
-  <div class="s24-test">ТЕСТ · Только просмотр · Доступные текущему сотруднику данные <span id="session-user"></span></div>
+  <div class="s24-test">ТЕСТ · CRM только чтение · Тестовые встречи в текущей вкладке <span id="session-user"></span></div>
   <div class="s24-heading"><strong id="premium-title">Шахматка встреч</strong><div class="s24-heading-actions"><button type="button" class="s24-assign" id="s24-assign" onclick="openDraftMeeting()">＋ Назначить встречу</button><div class="s24-mode" id="s24-mode" aria-label="Вид отображения"><button class="active" data-mode="calendar" onclick="setGridMode('calendar',this)">Шахматка</button><button data-mode="list" onclick="setGridMode('list',this)">Список</button><button data-mode="summary" onclick="setGridMode('summary',this)">Сводка</button></div><button class="btn-refresh s24-refresh" onclick="reloadAll()" title="Обновить данные">↻ Обновить</button></div></div>
   <div class="s24-kpis" id="s24-grid-kpis" aria-label="Показатели встреч"></div>
   <div class="s24-toolbar">
@@ -403,6 +406,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div class="main"><div id="test-warnings" role="status" style="color:#b45309;font-size:12px;margin-bottom:8px;white-space:pre-line"></div>
   <!-- ═══ ВКЛАДКА: ШАХМАТКА ═══ -->
   <div id="view-grid">
+    <div class="s24-local-message" id="s24-local-message" role="status" hidden></div>
     <div class="grid-wrap">
       <div id="grid-loader" class="loader">Загружаем данные из Б24...</div>
       <table id="grid" style="display:none"></table>
@@ -539,7 +543,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <div class="modal-btns">
       <button class="btn-del" id="btn-del" style="display:none" onclick="deleteEntry()">Удалить</button>
-      <button class="btn-cancel-m" onclick="closeModal()">Закрыть</button><button type="button" class="s24-assign" id="draft-preview" style="display:none" onclick="previewDraft()">Проверить форму</button>
+      <button class="btn-cancel-m" onclick="closeModal()">Закрыть</button><button type="button" class="s24-assign" id="draft-preview" style="display:none" onclick="saveLocalMeeting()">Создать тестовую встречу</button><button type="button" class="btn-del" id="draft-delete" style="display:none" onclick="deleteLocalMeeting()">Удалить тестовую</button>
       <button hidden disabled style="display:none" class="btn-save" id="btn-save" onclick="saveEntry()">Сохранить</button>
     </div>
   </div>
@@ -732,7 +736,7 @@ async function apiPage(method, params = {}) {
   const d = await r.json();
   if (r.status === 401 && !/insufficient_scope|invalid_scope|access_denied|permission|forbidden/i.test(String(d.error||''))) {
     sessionCache.clear(); allEntries=[]; prevEntries=[]; managers=[]; tms=[]; decompEntries=[]; planMonth=null;
-    sessionExpired=true; const notice=document.createElement('div');notice.textContent='Сессия недействительна. Закройте тестовое приложение и откройте его заново из Битрикс24.'; notice.style.cssText='position:fixed;inset:0;z-index:99999;background:#fff;color:#202124;padding:36px;font-size:18px';document.body.append(notice);
+    sessionExpired=true;testMeetings.length=0; const notice=document.createElement('div');notice.textContent='Сессия недействительна. Закройте тестовое приложение и откройте его заново из Битрикс24.'; notice.style.cssText='position:fixed;inset:0;z-index:99999;background:#fff;color:#202124;padding:36px;font-size:18px';document.body.append(notice);
     throw new Error('Сессия истекла');
   }
   if(sessionExpired)throw new Error('Сессия истекла');
@@ -1596,6 +1600,7 @@ function fitBX24Window() {
   } catch (e) { /* silent — БX24 ещё не готов */ }
 }
 // Premium Compact: представления и фильтры работают на уже загруженных данных.
+const testMeetings=[];let activeTestMeetingId=null;
 let gridMode='calendar', searchTimer;
 const premiumStatusLabels={assigned:'Назначена',confirmed:'Подтверждена',done:'Проведена',moved:'Перенесена',cancel:'Отмена',given_tm:'Отдано в ТМ',unknown:'Не определён',overdue:'Просрочена'};
 const premiumStatus=e=>e.status||'unknown';
@@ -1646,10 +1651,10 @@ function shiftPremiumPeriod(direction){if(loadingData||sessionExpired)return;con
 function setGridMode(mode,el){if(!['calendar','list','summary'].includes(mode))return;gridMode=mode;document.querySelectorAll('#s24-mode button').forEach(b=>{b.classList.toggle('active',b.dataset.mode===mode);b.setAttribute('aria-pressed',String(b.dataset.mode===mode))});renderGrid();}
 function premiumEntryCss(e){return meetingOverdue(e)?'s-overdue':(e.status==='unknown'?'s-unknown':e.status==='assigned'&&e.source==='own'?'s-own':CSS[e.status]||'s-assigned');}
 function premiumEntryAttributes(e){return `data-entry="${escapeHtml(e.id)}" data-entity="${escapeHtml(e.entity)}" data-mgr="${escapeHtml(e.mgr)}" data-slot="${escapeHtml(e.slot)}" data-date="${escapeHtml(e.date)}"`;}
-function premiumMeeting(e){const name=e.client||'Без названия',tmName=e.source==='tm'?uname(e.tm,tms):'Своя',status=meetingStatusText(e);return `<button type="button" class="cell ${premiumEntryCss(e)}" style="width:100%;cursor:pointer;border-top:0;border-bottom:0;border-right:0" ${premiumEntryAttributes(e)} title="${escapeHtml([e.time,name,tmName,status].join(' · '))}"><span class="s24-time-label">${escapeHtml(e.time||'')}</span><span class="s24-client">${escapeHtml(name)}</span><span class="s24-meta">${escapeHtml(status)} · ${escapeHtml(tmName)}</span></button>`;}
+function premiumMeeting(e){const name=e.client||'Без названия',tmName=e.source==='tm'?uname(e.tm,tms):'Своя',status=meetingStatusText(e)+(e.entity==='test'?' · ТЕСТ':'');return `<button type="button" class="cell ${premiumEntryCss(e)}${e.entity==='test'?' s24-test-meeting':''}" style="width:100%;cursor:pointer;border-top:0;border-bottom:0;border-right:0" ${premiumEntryAttributes(e)} title="${escapeHtml([e.time,name,tmName,status].join(' · '))}"><span class="s24-time-label">${escapeHtml(e.time||'')}</span><span class="s24-client">${escapeHtml(name)}</span><span class="s24-meta">${escapeHtml(status)} · ${escapeHtml(tmName)}</span></button>`;}
 function renderGrid(){
   updatePremiumToolbar();
-  const dates=getDates(),data=premiumEntries(),tbl=document.getElementById('grid'),wrap=document.querySelector('.grid-wrap');
+  const dates=getDates(),data=premiumEntries(),local=premiumEntries(testMeetings,dates),visible=gridMode==='summary'?data:[...data,...local],tbl=document.getElementById('grid'),wrap=document.querySelector('.grid-wrap');
   document.getElementById('grid-loader').style.display='none';tbl.style.display='';wrap.style.display='';
   if(!gridDataReady||loadedGridKey!==gridKey()){
     tbl.style.display='none';const loader=document.getElementById('grid-loader');loader.style.display='block';loader.textContent=loadingData?'Загрузка встреч…':'Данные встреч не загружены. Нажмите «Обновить».';
@@ -1657,29 +1662,33 @@ function renderGrid(){
   }
   const count=premiumCurrentStats(data);
   const movedCount=data.filter(e=>premiumStatus(e)==='moved'||parseJournal(e.journal).includes('moved')).length;
-  document.getElementById('s24-grid-kpis').innerHTML=premiumCards([['Всего назначено',data.length,'var(--primary)','По текущим датам встреч'],['Просрочено',count.overdue||0,'#b45309','Требует обработки'],['Проведено',count.done||0,'var(--st-done)',data.length?'CR: '+Math.round((count.done||0)/data.length*100)+'%':'CR: —'],['Переносы',movedCount,'var(--st-moved)','Встречи с переносом'],['Отменено',count.cancel||0,'var(--st-cancel)',`Отдано в ТМ: ${count.given_tm||0}`]]);
+  document.getElementById('s24-grid-kpis').innerHTML=premiumCards([['Всего назначено',data.length,'var(--primary)',local.length?'CRM · + '+local.length+' тест. (не в отчётах)':'По текущим датам встреч'],['Просрочено',count.overdue||0,'#b45309','Требует обработки'],['Проведено',count.done||0,'var(--st-done)',data.length?'CR: '+Math.round((count.done||0)/data.length*100)+'%':'CR: —'],['Переносы',movedCount,'var(--st-moved)','Встречи с переносом'],['Отменено',count.cancel||0,'var(--st-cancel)',`Отдано в ТМ: ${count.given_tm||0}`]]);
   const mgrList=getFilteredManagers().slice(),known=new Set(mgrList.map(m=>String(m.id)));
-  for(const e of data){const id=String(e.mgr||'');if(!known.has(id)){known.add(id);mgrList.push({id,name:id?(userNameById[id]||'ID '+id):'Без менеджера'});}}
-  const byMgr=new Map();for(const e of data){const id=String(e.mgr||'');if(!byMgr.has(id))byMgr.set(id,[]);byMgr.get(id).push(e);}
+  for(const e of visible){const id=String(e.mgr||'');if(!known.has(id)){known.add(id);mgrList.push({id,name:id?(userNameById[id]||'ID '+id):'Без менеджера'});}}
+  const byMgr=new Map();for(const e of visible){const id=String(e.mgr||'');if(!byMgr.has(id))byMgr.set(id,[]);byMgr.get(id).push(e);}
   const sortEntries=arr=>arr.slice().sort((a,b)=>(a.date+' '+(a.time||a.slot)).localeCompare(b.date+' '+(b.time||b.slot)));
   tbl.className=gridMode==='list'?'s24-list':gridMode==='summary'?'s24-summary':'';
   wrap.classList.toggle('s24-calendar-days',gridMode==='calendar'&&period!=='day');
   let html='';
   if(gridMode==='list'){
     html='<thead><tr><th>Дата</th><th>Время</th><th>Клиент / компания</th><th>Менеджер ОП</th><th>Сегмент</th><th>ТМ</th><th>Статус</th></tr></thead><tbody>';
-    for(const e of sortEntries(data)){const name=userNameById[e.mgr]||mgrList.find(m=>m.id===e.mgr)?.name||'—',seg=segmentFieldItems.find(s=>String(s.id)===String(e.segment))?.label||'—';html+=`<tr><td>${escapeHtml(e.date.split('-').reverse().join('.'))}</td><td>${escapeHtml(e.time||e.slot||'')}</td><td><button class="s24-client-button" ${premiumEntryAttributes(e)}>${escapeHtml(e.client||'Без названия')}</button></td><td>${escapeHtml(name)}</td><td>${escapeHtml(seg)}</td><td>${escapeHtml(e.source==='own'?'Своя':uname(e.tm,tms))}</td><td><span class="s24-pill ${premiumEntryCss(e)}">${escapeHtml(meetingStatusText(e))}</span></td></tr>`;}
-    if(!data.length)html+='<tr><td colspan="7" style="padding:28px;text-align:center;color:var(--ink-500)">Нет встреч по выбранным фильтрам</td></tr>';
+    for(const e of sortEntries(visible)){const name=userNameById[e.mgr]||mgrList.find(m=>m.id===e.mgr)?.name||'—',seg=segmentFieldItems.find(s=>String(s.id)===String(e.segment))?.label||'—';html+=`<tr><td>${escapeHtml(e.date.split('-').reverse().join('.'))}</td><td>${escapeHtml(e.time||e.slot||'')}</td><td><button class="s24-client-button" ${premiumEntryAttributes(e)}>${escapeHtml(e.client||'Без названия')}</button></td><td>${escapeHtml(name)}</td><td>${escapeHtml(seg)}</td><td>${escapeHtml(e.source==='own'?'Своя':uname(e.tm,tms))}</td><td><span class="s24-pill ${premiumEntryCss(e)}">${escapeHtml(meetingStatusText(e)+(e.entity==='test'?' · ТЕСТ':''))}</span></td></tr>`;}
+    if(!visible.length)html+='<tr><td colspan="7" style="padding:28px;text-align:center;color:var(--ink-500)">Нет встреч по выбранным фильтрам</td></tr>';
   }else if(gridMode==='summary'){
     const keys=['assigned','confirmed','done','moved','cancel','given_tm','unknown','overdue'];html='<thead><tr><th class="mgr-h">Менеджер ОП</th><th>Всего</th>'+keys.map(k=>`<th>${premiumStatusLabels[k]}${k==='overdue'?' (признак)':''}</th>`).join('')+'<th>CR проведённых</th></tr></thead><tbody>';
     for(const m of mgrList){const es=byMgr.get(String(m.id))||[],c=premiumCurrentStats(es);html+=`<tr><td class="mgr-cell">${premiumAvatar(m)}</td><td>${es.length}</td>${keys.map(k=>`<td>${c[k]||0}</td>`).join('')}<td>${es.length?Math.round((c.done||0)/es.length*100)+'%':'—'}</td></tr>`;}
     html+=`<tr class="s24-total"><td class="mgr-cell">Итого</td><td>${data.length}</td>${keys.map(k=>`<td>${count[k]||0}</td>`).join('')}<td>${data.length?Math.round((count.done||0)/data.length*100)+'%':'—'}</td></tr>`;
   }else{
-    const day=period==='day',today=dateKey(new Date()),slots=day?Array.from(new Set([...SLOTS,...data.map(e=>e.slot).filter(Boolean)])).sort((a,b)=>parseInt(a)-parseInt(b)):[];
+    const day=period==='day',today=dateKey(new Date()),slots=day?Array.from(new Set([...SLOTS,...visible.map(e=>e.slot).filter(Boolean)])).sort((a,b)=>parseInt(a)-parseInt(b)):[];
     html='<thead><tr><th class="mgr-h">Менеджер ОП</th>'+(day?slots.map(s=>`<th>${escapeHtml(s)}</th>`):dates.map(d=>`<th class="${dateKey(d)===today?'s24-today':''}">${fmtDay(d)} ${fmtDate(d)}</th>`)).join('')+'</tr></thead><tbody>';
-    for(const m of mgrList){const es=byMgr.get(String(m.id))||[],bucket=new Map();for(const e of es){const k=day?e.slot:e.date;if(!bucket.has(k))bucket.set(k,[]);bucket.get(k).push(e);}html+=`<tr><td class="mgr-cell">${premiumAvatar(m)}<div class="s24-row-count">${es.length} встреч</div></td>`;for(const k of (day?slots:dates.map(dateKey))){const found=sortEntries(bucket.get(k)||[]);html+=`<td class="slot${found.length?'':' empty'}">${found.map(premiumMeeting).join('')}</td>`;}html+='</tr>';}
+    for(const m of mgrList){const es=byMgr.get(String(m.id))||[],bucket=new Map();for(const e of es){const k=day?e.slot:e.date;if(!bucket.has(k))bucket.set(k,[]);bucket.get(k).push(e);}html+=`<tr><td class="mgr-cell">${premiumAvatar(m)}<div class="s24-row-count">${es.filter(e=>e.entity!=='test').length} встреч${es.some(e=>e.entity==='test')?' · +'+es.filter(e=>e.entity==='test').length+' тест.':''}</div></td>`;for(const k of (day?slots:dates.map(dateKey))){const found=sortEntries(bucket.get(k)||[]);const date=day?dateKey(currentDate):k,slot=day?k:'';
+      const addAllowed=managers.some(x=>String(x.id)===String(m.id))&&(!day||!found.length);
+      const add=addAllowed?`<button type="button" class="s24-add-slot" data-add-mgr="${escapeHtml(m.id)}" data-add-date="${escapeHtml(date)}" data-add-time="${escapeHtml(slot)}" aria-label="Назначить тестовую встречу: ${escapeHtml(m.name)}, ${escapeHtml(date)} ${escapeHtml(slot)}" title="Назначить встречу">＋</button>`:'';
+      html+=`<td class="slot${found.length?'':' empty'}${addAllowed?' s24-click-slot':''}">${found.map(premiumMeeting).join('')}${add}</td>`;}html+='</tr>';}
   }
   tbl.innerHTML=html+'</tbody>';
-  tbl.querySelectorAll('[data-entry]').forEach(btn=>{const d=btn.dataset;btn.onclick=()=>openModal(d.entry,d.mgr,d.slot,d.date,d.entity);btn.oncontextmenu=ev=>{ev.preventDefault();if(/^\d+$/.test(d.entry))openEntityPath('/crm/'+(d.entity==='deal'?'deal':'lead')+'/details/'+d.entry+'/');};});
+  tbl.querySelectorAll('[data-add-mgr]').forEach(btn=>{const d=btn.dataset;btn.onclick=()=>openDraftMeeting({mgr:d.addMgr,date:d.addDate,time:d.addTime});});
+  tbl.querySelectorAll('[data-entry]').forEach(btn=>{const d=btn.dataset;btn.onclick=()=>d.entity==='test'?openLocalMeeting(d.entry):openModal(d.entry,d.mgr,d.slot,d.date,d.entity);btn.oncontextmenu=ev=>{ev.preventDefault();if(d.entity!=='test'&&/^\d+$/.test(d.entry))openEntityPath('/crm/'+(d.entity==='deal'?'deal':'lead')+'/details/'+d.entry+'/');};});
 }
 
 // ════════════════════════════════════════════════
@@ -2351,26 +2360,68 @@ function openEntityCard() {
   const path = (modalEntityType === 'deal' ? '/crm/deal/details/' : '/crm/lead/details/') + modalEntityId + '/';
   openEntityPath(path);
 }
-function openDraftMeeting(){
-  if(sessionExpired)return;
-  const mgr=premiumFilterValue('mgr-filter')||managers[0]?.id||'';
+function openDraftMeeting(prefill={}){
+  if(sessionExpired||!BOOT||loadingData||!gridDataReady)return;
+  activeTestMeetingId=null;
+  const mgr=prefill.mgr||premiumFilterValue('mgr-filter')||managers[0]?.id||'';
   document.getElementById('m-mgr').innerHTML='<option value="">Выберите менеджера</option>'+buildMgrOptions(managers,mgr);
   document.getElementById('m-tm').innerHTML='<option value="">Выберите ТМ</option>'+tms.map(t=>'<option value="'+escapeHtml(t.id)+'">'+escapeHtml(t.name)+'</option>').join('');
   document.getElementById('m-segment').innerHTML='<option value="">— не указана —</option>'+segmentFieldItems.map(i=>'<option value="'+escapeHtml(i.id)+'">'+escapeHtml(i.label)+'</option>').join('');
   document.getElementById('m-tmqual').innerHTML='<option value="">— не указан —</option>'+tmqualItems.map(i=>'<option value="'+escapeHtml(i.id)+'">'+escapeHtml(i.label)+'</option>').join('');
-  document.getElementById('modal-title').textContent='Назначить встречу · тест';
-  document.getElementById('m-date').value=dateKey(currentDate);document.getElementById('m-time').value='09:00';document.getElementById('m-client').value='';document.getElementById('m-source').value='tm';document.getElementById('m-status').value='assigned';
-  document.getElementById('lead-id-info').style.display='none';document.getElementById('btn-del').style.display='none';modalEntityId=null;editId=null;
-  applyEditableState(true);document.getElementById('btn-save').style.display='none';document.getElementById('draft-preview').style.display='';
-  const note=document.getElementById('readonly-note');note.style.display='block';note.textContent='Тест формы: заполнение и проверка без сохранения в CRM.';
-  toggleTM();applyStatusColor();updateDateTimePreview();document.getElementById('modal-bg').classList.add('open');
+  const el=id=>document.getElementById(id);
+  el('modal-title').textContent='Назначить встречу · тест';
+  el('m-date').value=prefill.date||dateKey(currentDate);
+  el('m-time').value=typeof prefill.time==='string'?(prefill.time?prefill.time.padStart(5,'0'):''):'09:00';
+  el('m-client').value='';el('m-client').placeholder='Тестовый клиент (без реальных данных)';
+  const filterTM=premiumFilterValue('s24-tm-filter');el('m-source').value=filterTM==='__own__'?'own':'tm';
+  if(filterTM&&filterTM!=='__own__')el('m-tm').value=filterTM;
+  el('m-status').value='assigned';
+  el('lead-id-info').style.display='none';el('btn-del').style.display='none';el('draft-delete').style.display='none';modalEntityId=null;editId=null;
+  const seg=premiumFilterValue('segment-filter');if(seg)el('m-segment').value=seg;
+  applyEditableState(true);el('m-status').disabled=true;el('btn-save').style.display='none';el('draft-preview').style.display='';
+  const note=el('readonly-note');note.style.display='block';note.textContent='Создаётся тестовая встреча только в текущей вкладке. Не попадёт в CRM, календарь и отчёты; после закрытия или перезагрузки вкладки исчезнет.';
+  toggleTM();applyStatusColor();updateDateTimePreview();const mb=el('modal-bg');mb.classList.add('open');mb.scrollTop=0;mb.querySelector('.modal').scrollTop=0;
 }
-function previewDraft(){
-  const v=id=>document.getElementById(id).value;const note=document.getElementById('readonly-note');
-  note.textContent=(!v('m-client').trim()||!v('m-mgr')||!v('m-date')||!v('m-time')||(v('m-source')==='tm'&&!v('m-tm')))?'Заполните клиента, менеджера, дату, время и ТМ (если применимо).':'Форма заполнена. Встреча не сохранена: действует режим только чтения.';
+function validateLocalMeeting(v){
+  const client=String(v.client||'').trim();
+  if(!client||client.length>200)return {error:'Введите название тестового клиента (до 200 символов).'};
+  if(!managers.some(m=>String(m.id)===String(v.mgr)))return {error:'Выберите менеджера ОП из списка.'};
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(v.date)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(v.time))return {error:'Выберите дату и время.'};
+  const dt=new Date(v.date+'T'+v.time+':00');if(!Number.isFinite(dt.getTime())||dateKey(dt)!==v.date||dt.getHours()!==Number(v.time.slice(0,2))||dt.getMinutes()!==Number(v.time.slice(3)))return {error:'Дата или время некорректны.'};
+  if(!['tm','own'].includes(v.source))return {error:'Выберите источник назначения.'};
+  if(v.source==='tm'&&!tms.some(t=>String(t.id)===String(v.tm)))return {error:'Выберите ТМ из списка.'};
+  return {meeting:{client,mgr:String(v.mgr),date:v.date,time:v.time,slot:Number(v.time.slice(0,2))+':00',scheduledAt:dt.getTime(),source:v.source,tm:v.source==='tm'?String(v.tm):'',segment:String(v.segment||''),tmqual:v.tmqual?[String(v.tmqual)]:[],status:'assigned',journal:'',entity:'test'}};
+}
+function saveLocalMeeting(){
+  if(sessionExpired||!BOOT||activeTestMeetingId||!document.getElementById('modal-bg').classList.contains('open'))return;
+  const v=id=>document.getElementById('m-'+id).value,note=document.getElementById('readonly-note');
+  const r=validateLocalMeeting({client:v('client'),mgr:v('mgr'),date:v('date'),time:v('time'),source:v('source'),tm:v('tm'),segment:v('segment'),tmqual:v('tmqual')});
+  if(r.error){note.textContent=r.error;return;}
+  if(testMeetings.length>=100){note.textContent='Лимит текущей тестовой вкладки — 100 встреч.';return;}
+  const e=r.meeting;
+  const busy=[...allEntries,...testMeetings].some(x=>String(x.mgr)===e.mgr&&x.date===e.date&&x.slot===e.slot&&!['done','cancel','given_tm'].includes(x.status));
+  if(busy&&!confirm('В этом часовом слоте уже есть встреча. Создать ещё одну тестовую?'))return;
+  e.id='test-'+crypto.randomUUID();testMeetings.push(e);closeModal();
+  const msg=document.getElementById('s24-local-message');msg.hidden=false;
+  const outside=!getDates().some(d=>dateKey(d)===e.date),filtered=!premiumMatch(e);
+  msg.textContent='Тестовая встреча создана. '+(outside?'Выберите дату '+e.date+', чтобы увидеть её. ':filtered?'Она скрыта текущим фильтром: сбросьте фильтр. ':'')+'CRM и отчёты не изменены.';
+  renderGrid();
+}
+function openLocalMeeting(id){
+  const e=testMeetings.find(x=>x.id===id);if(!e||sessionExpired)return;
+  openDraftMeeting({mgr:e.mgr,date:e.date,time:e.time});activeTestMeetingId=id;
+  const el=x=>document.getElementById(x);
+  el('modal-title').textContent='Тестовая встреча';
+  el('m-client').value=e.client;el('m-source').value=e.source;el('m-tm').value=e.tm;el('m-segment').value=e.segment;el('m-tmqual').value=e.tmqual[0]||'';el('m-status').value=e.status;
+  applyEditableState(false);el('draft-preview').style.display='none';el('draft-delete').style.display='';el('readonly-note').textContent='Тестовая запись текущей вкладки. Не сохранена в CRM.';toggleTM();applyStatusColor();updateDateTimePreview();
+}
+function deleteLocalMeeting(){
+  if(sessionExpired||!activeTestMeetingId)return;
+  const i=testMeetings.findIndex(e=>e.id===activeTestMeetingId);if(i<0)return;
+  testMeetings.splice(i,1);closeModal();const msg=document.getElementById('s24-local-message');msg.hidden=false;msg.textContent='Тестовая встреча удалена. CRM не изменена.';renderGrid();
 }
 function openModal(id, mgrId, slot, date, entity) {
-  document.getElementById('draft-preview').style.display='none';document.getElementById('readonly-note').textContent='Тестовый режим — доступен только просмотр.';
+  activeTestMeetingId=null;document.getElementById('draft-delete').style.display='none';document.getElementById('m-client').placeholder='Название';document.getElementById('draft-preview').style.display='none';document.getElementById('readonly-note').textContent='Тестовый режим — доступен только просмотр.';
   if (!id) return;
   log('🖱️ openModal: id=' + id + ', mgr=' + mgrId + ', slot=' + slot + ', date=' + date);
   editId = id; modalMgr = mgrId; modalSlot = slot; modalDate = date;
@@ -2491,7 +2542,7 @@ function applyStatusColor() {
   sel.style.fontWeight  = '700';
 }
 function closeModal() {
-  document.getElementById('modal-bg').classList.remove('open');
+  activeTestMeetingId=null;document.getElementById('modal-bg').classList.remove('open');
   setTimeout(fitBX24Window, 50);
 }
 document.getElementById('modal-bg').addEventListener('click', e => {
@@ -2558,7 +2609,7 @@ function setStatus(msg, type='') {
   el.textContent = msg;
   el.className   = 'status-bar' + (type ? ' '+type : '');
 }
-const BUILD_VERSION = 'SELLER24 Premium Compact UI 1.3.8 TEST';
+const BUILD_VERSION = 'SELLER24 Premium Compact UI 1.3.9 TEST';
 function showWarnings(){const el=document.getElementById('test-warnings');if(el)el.textContent=[...dataWarnings].join('\n');}
 function log(msg){
   const b=document.getElementById('debug-box');if(!b)return;
