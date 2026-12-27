@@ -187,6 +187,7 @@ td.slot.current-lead-slot{background:var(--blue-100)}
 #view-decomp .s24-kpi{min-height:110px;padding:15px 16px}
 .dec-progress{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}.dec-progress:empty{display:none}.dec-progress-card,.dec-panel{background:var(--white);border:1px solid var(--line);border-radius:12px;overflow:hidden}.dec-progress-card{padding:14px 16px}.dec-progress-top,.dec-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:650}.dec-progress-top strong{font-size:20px}.dec-progress-track{height:7px;border-radius:10px;background:var(--bg);margin:12px 0 6px;overflow:hidden}.dec-progress-track span{height:100%;display:block;background:var(--st-done);border-radius:10px}.dec-progress-card small,.dec-panel-head small{color:var(--ink-500);font-size:11px;font-weight:400}.dec-panel{margin-bottom:14px}.dec-panel-head{padding:14px 16px;border-bottom:1px solid var(--line);font-size:14px;color:var(--ink-900)}.dec-panel-head span{display:flex;align-items:center;gap:8px}.dec-panel-head span:before{content:"";height:8px;width:8px;border-radius:50%;background:var(--primary)}.dec-panel.tm .dec-panel-head span:before{background:var(--st-done)}.dec-panel.own .dec-panel-head span:before{background:var(--st-own)}.dec-panel .an-scroll{max-height:420px;overflow:auto}.dec-panel .rep-t{margin:0;border:0;border-radius:0}.dec-panel .rep-t td,.dec-panel .rep-t th{padding:9px 12px;white-space:nowrap;min-width:76px}.dec-panel .rep-t td:first-child,.dec-panel .rep-t th:first-child{min-width:230px;white-space:normal;position:sticky;left:0;z-index:2;background:var(--white)}.dec-panel .rep-t th:first-child{z-index:4;background:var(--bg)}.dec-panel .rep-t th{position:sticky;top:0;z-index:3}.dec-panel .rep-t td:last-child,.dec-panel .rep-t th:last-child{font-weight:700}.s24-decomp-note:not(:empty){padding:10px 12px;margin:10px 0;border:1px solid var(--line);border-radius:8px;background:var(--bg)}.s24-loading-note{padding:24px;text-align:center;color:var(--ink-500)}.s24-load-error{padding:18px;border:1px solid var(--line);border-radius:9px;color:var(--ink-700)}
 @media(max-width:800px){.dec-progress{grid-template-columns:1fr}}
+.s24-deal-picker{display:grid;gap:7px}.s24-deal-search{display:flex;gap:6px}.s24-deal-search input{min-width:0;flex:1}.s24-deal-results{max-height:180px;overflow:auto;display:grid;gap:4px}.s24-deal-result{display:block;width:100%;text-align:left;padding:9px 10px;background:var(--bg);color:var(--ink-900);border:1px solid var(--line);border-radius:8px;cursor:pointer}.s24-deal-result:hover{border-color:var(--primary)}.s24-deal-selected{padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}.s24-deal-selected[hidden]{display:none!important}.s24-deal-selected button{margin-top:7px;margin-right:6px}.s24-deal-hint{color:var(--ink-500);font-size:12px}.s24-data-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;flex-wrap:wrap}.s24-test-history{font-size:12px;color:var(--ink-500);padding:8px;border-top:1px solid var(--line)}.s24-test-history div{padding:4px 0}
 </style>
 
 <style id="premium-style">
@@ -386,6 +387,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div class="topbar">
   <div class="s24-test">ТЕСТ · CRM только чтение · Тестовые встречи в текущей вкладке <span id="session-user"></span></div>
   <div class="s24-heading"><strong id="premium-title">Шахматка встреч</strong><div class="s24-heading-actions"><button type="button" class="s24-assign" id="s24-assign" onclick="openDraftMeeting()">＋ Назначить встречу</button><div class="s24-mode" id="s24-mode" aria-label="Вид отображения"><button class="active" data-mode="calendar" onclick="setGridMode('calendar',this)">Шахматка</button><button data-mode="list" onclick="setGridMode('list',this)">Список</button><button data-mode="summary" onclick="setGridMode('summary',this)">Сводка</button></div><button class="btn-refresh s24-refresh" onclick="reloadAll()" title="Обновить данные">↻ Обновить</button></div></div>
+  <div class="s24-data-row" id="s24-data-row"><div class="s24-mode" aria-label="Источник данных" id="s24-data-mode"><button type="button" class="active" data-test="false" aria-pressed="true" onclick="setTestDashboard(false)">CRM</button><button type="button" data-test="true" aria-pressed="false" onclick="setTestDashboard(true)">Тест</button></div><span class="s24-deal-hint" id="s24-data-note">Данные Б24 · только чтение</span></div>
   <div class="s24-kpis" id="s24-grid-kpis" aria-label="Показатели встреч"></div>
   <div class="s24-toolbar">
    <div class="s24-time">
@@ -522,6 +524,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <label>Телемаркетолог</label>
       <select id="m-tm"></select>
     </div>
+    <div class="field s24-deal-picker" id="s24-deal-picker" style="display:none">
+      <label for="s24-deal-query">Привязать сделку Б24</label>
+      <div class="s24-deal-search"><input type="search" id="s24-deal-query" maxlength="120" placeholder="ID или название сделки"><button type="button" class="s24-assign" id="s24-deal-search" onclick="searchTestDeals()">Найти</button></div>
+      <div id="s24-deal-hint" class="s24-deal-hint" role="status">Введите ID или минимум 3 символа названия.</div>
+      <div id="s24-deal-results" class="s24-deal-results"></div>
+      <div id="s24-deal-selected" class="s24-deal-selected" hidden><div id="s24-deal-title"></div><button type="button" class="btn-cancel-m" onclick="openTestDeal()">Открыть сделку</button><button type="button" class="btn-cancel-m" onclick="clearTestDeal()">Отвязать</button></div>
+    </div>
     <div class="field"><label>Клиент / Компания</label><input type="text" id="m-client" placeholder="Название"></div>
     <div class="field">
       <label>Статус встречи</label>
@@ -538,6 +547,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <div id="lead-id-info" style="display:none;font-size:12px;color:var(--blue-700);padding:6px 0">
       📎 <a id="modal-lead-link" href="#" onclick="openEntityCard()" style="color:var(--blue-700);font-weight:600;text-decoration:underline;cursor:pointer"><span id="modal-lead-label"></span></a>
     </div>
+    <div id="s24-test-history" class="s24-test-history" style="display:none"></div>
     <div id="readonly-note" style="display:none;background:var(--blue-50);border-radius:9px;padding:8px 11px;font-size:12px;color:var(--ink-700);margin-top:4px">
       🔒 Тестовый режим — доступен только просмотр.
     </div>
@@ -1601,7 +1611,8 @@ function fitBX24Window() {
 }
 // Premium Compact: представления и фильтры работают на уже загруженных данных.
 const testMeetings=[];let activeTestMeetingId=null,localMeetingSeq=0,localBusyApproval='',localSaving=false;
-let gridMode='calendar', searchTimer;
+let gridMode='calendar', searchTimer,testDashboard=false,draftDeal=null,dealSearchEpoch=0;
+function setTestDashboard(on){testDashboard=Boolean(on);renderGrid();}
 const premiumStatusLabels={assigned:'Назначена',confirmed:'Подтверждена',done:'Проведена',moved:'Перенесена',cancel:'Отмена',given_tm:'Отдано в ТМ',unknown:'Не определён',overdue:'Просрочена'};
 const premiumStatus=e=>e.status||'unknown';
 function meetingOverdue(e,now=Date.now()){
@@ -1612,7 +1623,7 @@ const meetingStatusText=e=>(meetingOverdue(e)?'Просрочена · ':'')+(pr
 function premiumFilterValue(id){return document.getElementById(id)?.value||'';}
 function premiumMatch(e){
   const mgr=premiumFilterValue('mgr-filter'),seg=premiumFilterValue('segment-filter'),st=premiumFilterValue('s24-status-filter'),tm=premiumFilterValue('s24-tm-filter'),q=premiumFilterValue('s24-search').trim().toLocaleLowerCase('ru');
-  return (!mgr||String(e.mgr)===mgr)&&(!seg||String(e.segment)===seg)&&(!st||(st==='overdue'?meetingOverdue(e):premiumStatus(e)===st))&&(!tm||(tm==='__own__'?e.source==='own':String(e.tm)===tm))&&(!q||String(e.client||'').toLocaleLowerCase('ru').includes(q)||String(e.id)===q);
+  return (!mgr||String(e.mgr)===mgr)&&(!seg||String(e.segment)===seg)&&(!st||(st==='overdue'?meetingOverdue(e):premiumStatus(e)===st))&&(!tm||(tm==='__own__'?e.source==='own':String(e.tm)===tm))&&(!q||String(e.client||'').toLocaleLowerCase('ru').includes(q)||String(e.id)===q||String(e.dealId||'')===q);
 }
 function premiumEntries(source=allEntries,dates=getDates()){
   const keys=new Set(dates.map(dateKey));return source.filter(e=>keys.has(e.date)&&premiumMatch(e));
@@ -1625,6 +1636,9 @@ function premiumCurrentStats(data){
 function updatePremiumToolbar(){
   const isDecomp=currentView==='decomp',periods=document.getElementById('period-tabs');
   document.getElementById('s24-assign').style.display=currentView==='grid'?'':'none';
+  document.getElementById('s24-data-row').style.display=currentView==='grid'?'flex':'none';
+  document.querySelectorAll('#s24-data-mode button').forEach(b=>{const active=(b.dataset.test==='true')===testDashboard;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
+  document.getElementById('s24-data-note').textContent=testDashboard?'Только тестовые встречи текущей вкладки · не входят в CRM и отчёты':'Данные Б24 · только чтение';
   document.getElementById('s24-mode').style.display=currentView==='grid'?'flex':'none';
   document.getElementById('s24-grid-kpis').style.display=currentView==='grid'?'grid':'none';
   document.getElementById('s24-search-box').style.display=isDecomp?'none':'flex';
@@ -1654,15 +1668,15 @@ function premiumEntryAttributes(e){return `data-entry="${escapeHtml(e.id)}" data
 function premiumMeeting(e){const name=e.client||'Без названия',tmName=e.source==='tm'?uname(e.tm,tms):'Своя',status=meetingStatusText(e)+(e.entity==='test'?' · ТЕСТ':'');return `<button type="button" class="cell ${premiumEntryCss(e)}${e.entity==='test'?' s24-test-meeting':''}" style="width:100%;cursor:pointer;border-top:0;border-bottom:0;border-right:0" ${premiumEntryAttributes(e)} title="${escapeHtml([e.time,name,tmName,status].join(' · '))}"><span class="s24-time-label">${escapeHtml(e.time||'')}</span><span class="s24-client">${escapeHtml(name)}</span><span class="s24-meta">${escapeHtml(status)} · ${escapeHtml(tmName)}</span></button>`;}
 function renderGrid(){
   updatePremiumToolbar();
-  const dates=getDates(),data=premiumEntries(),local=premiumEntries(testMeetings,dates),visible=gridMode==='summary'?data:[...data,...local],tbl=document.getElementById('grid'),wrap=document.querySelector('.grid-wrap');
+  const dates=getDates(),data=premiumEntries(testDashboard?testMeetings:allEntries,dates),visible=data,tbl=document.getElementById('grid'),wrap=document.querySelector('.grid-wrap');
   document.getElementById('grid-loader').style.display='none';tbl.style.display='';wrap.style.display='';
-  if(!gridDataReady||loadedGridKey!==gridKey()){
+  if(!testDashboard&&(!gridDataReady||loadedGridKey!==gridKey())){
     tbl.style.display='none';const loader=document.getElementById('grid-loader');loader.style.display='block';loader.textContent=loadingData?'Загрузка встреч…':'Данные встреч не загружены. Нажмите «Обновить».';
     document.getElementById('s24-grid-kpis').innerHTML=premiumCards(['Всего назначено','Просрочено','Проведено','Переносы','Отменено'].map(x=>[x,'—','var(--primary)']));return;
   }
   const count=premiumCurrentStats(data);
   const movedCount=data.filter(e=>premiumStatus(e)==='moved'||parseJournal(e.journal).includes('moved')).length;
-  document.getElementById('s24-grid-kpis').innerHTML=premiumCards([['Всего назначено',data.length,'var(--primary)',local.length?'CRM · + '+local.length+' тест. (не в отчётах)':'По текущим датам встреч'],['Просрочено',count.overdue||0,'#b45309','Требует обработки'],['Проведено',count.done||0,'var(--st-done)',data.length?'CR: '+Math.round((count.done||0)/data.length*100)+'%':'CR: —'],['Переносы',movedCount,'var(--st-moved)','Встречи с переносом'],['Отменено',count.cancel||0,'var(--st-cancel)',`Отдано в ТМ: ${count.given_tm||0}`]]);
+  document.getElementById('s24-grid-kpis').innerHTML=premiumCards([['Всего назначено',data.length,'var(--primary)',(testDashboard?'Тест · ':'')+'Подтверждено: '+(count.confirmed||0)],['Просрочено',count.overdue||0,'#b45309','Требует обработки'],['Проведено',count.done||0,'var(--st-done)',data.length?'CR: '+Math.round((count.done||0)/data.length*100)+'%':'CR: —'],['Переносы',movedCount,'var(--st-moved)','Встречи с переносом'],['Отменено',count.cancel||0,'var(--st-cancel)',`Отдано в ТМ: ${count.given_tm||0}`]]);
   const mgrList=getFilteredManagers().slice(),known=new Set(mgrList.map(m=>String(m.id)));
   for(const e of visible){const id=String(e.mgr||'');if(!known.has(id)){known.add(id);mgrList.push({id,name:id?(userNameById[id]||'ID '+id):'Без менеджера'});}}
   const byMgr=new Map();for(const e of visible){const id=String(e.mgr||'');if(!byMgr.has(id))byMgr.set(id,[]);byMgr.get(id).push(e);}
@@ -1681,7 +1695,7 @@ function renderGrid(){
   }else{
     const day=period==='day',today=dateKey(new Date()),slots=day?Array.from(new Set([...SLOTS,...visible.map(e=>e.slot).filter(Boolean)])).sort((a,b)=>parseInt(a)-parseInt(b)):[];
     html='<thead><tr><th class="mgr-h">Менеджер ОП</th>'+(day?slots.map(s=>`<th>${escapeHtml(s)}</th>`):dates.map(d=>`<th class="${dateKey(d)===today?'s24-today':''}">${fmtDay(d)} ${fmtDate(d)}</th>`)).join('')+'</tr></thead><tbody>';
-    for(const m of mgrList){const es=byMgr.get(String(m.id))||[],bucket=new Map();for(const e of es){const k=day?e.slot:e.date;if(!bucket.has(k))bucket.set(k,[]);bucket.get(k).push(e);}html+=`<tr><td class="mgr-cell">${premiumAvatar(m)}<div class="s24-row-count">${es.filter(e=>e.entity!=='test').length} встреч${es.some(e=>e.entity==='test')?' · +'+es.filter(e=>e.entity==='test').length+' тест.':''}</div></td>`;for(const k of (day?slots:dates.map(dateKey))){const found=sortEntries(bucket.get(k)||[]);const date=day?dateKey(currentDate):k,slot=day?k:'';
+    for(const m of mgrList){const es=byMgr.get(String(m.id))||[],bucket=new Map();for(const e of es){const k=day?e.slot:e.date;if(!bucket.has(k))bucket.set(k,[]);bucket.get(k).push(e);}html+=`<tr><td class="mgr-cell">${premiumAvatar(m)}<div class="s24-row-count">${es.length} встреч${testDashboard?' · тест':''}</div></td>`;for(const k of (day?slots:dates.map(dateKey))){const found=sortEntries(bucket.get(k)||[]);const date=day?dateKey(currentDate):k,slot=day?k:'';
       const addAllowed=managers.some(x=>String(x.id)===String(m.id))&&(!day||!found.length);
       const add=addAllowed?`<button type="button" class="s24-add-slot" data-add-mgr="${escapeHtml(m.id)}" data-add-date="${escapeHtml(date)}" data-add-time="${escapeHtml(slot)}" aria-label="Назначить тестовую встречу: ${escapeHtml(m.name)}, ${escapeHtml(date)} ${escapeHtml(slot)}" title="Назначить встречу">＋</button>`:'';
       html+=`<td class="slot${found.length?'':' empty'}${addAllowed?' s24-click-slot':''}">${found.map(premiumMeeting).join('')}${add}</td>`;}html+='</tr>';}
@@ -2360,9 +2374,51 @@ function openEntityCard() {
   const path = (modalEntityType === 'deal' ? '/crm/deal/details/' : '/crm/lead/details/') + modalEntityId + '/';
   openEntityPath(path);
 }
+function resetDealPicker(show=false){
+  dealSearchEpoch++;draftDeal=null;
+  const el=id=>document.getElementById(id);
+  el('s24-deal-picker').style.display=show?'grid':'none';el('s24-deal-query').value='';
+  el('s24-deal-results').textContent='';el('s24-deal-selected').hidden=true;el('s24-deal-title').textContent='';
+  el('s24-deal-search').disabled=false;el('s24-deal-hint').textContent='Введите ID или минимум 3 символа названия.';
+  el('m-client').readOnly=false;el('s24-test-history').style.display='none';el('s24-test-history').textContent='';
+}
+function selectTestDeal(deal){
+  if(!/^\d+$/.test(String(deal.ID))||sessionExpired)return;
+  dealSearchEpoch++;draftDeal={id:String(deal.ID),title:String(deal.TITLE||('Сделка #'+deal.ID))};
+  const el=id=>document.getElementById(id);
+  el('m-client').value=draftDeal.title;el('m-client').readOnly=true;
+  el('s24-deal-title').textContent='#'+draftDeal.id+' · '+draftDeal.title;el('s24-deal-selected').hidden=false;
+  el('s24-deal-results').textContent='';el('s24-deal-search').disabled=false;el('s24-deal-hint').textContent='Сделка привязана только к тестовой встрече.';
+  localBusyApproval='';resetTestSaveButton();
+}
+function clearTestDeal(){
+  dealSearchEpoch++;draftDeal=null;const el=id=>document.getElementById(id);
+  el('m-client').readOnly=false;el('m-client').value='';el('s24-deal-selected').hidden=true;el('s24-deal-title').textContent='';
+  el('s24-deal-results').textContent='';el('s24-deal-search').disabled=false;el('s24-deal-hint').textContent='Введите ID или минимум 3 символа названия.';
+  localBusyApproval='';resetTestSaveButton();
+}
+function openTestDeal(){if(draftDeal&&/^\d+$/.test(draftDeal.id))openEntityPath('/crm/deal/details/'+draftDeal.id+'/');}
+async function searchTestDeals(){
+  if(sessionExpired||!BOOT||document.getElementById('s24-deal-picker').style.display==='none')return;
+  const el=id=>document.getElementById(id),q=el('s24-deal-query').value.trim(),epoch=++dealSearchEpoch;
+  el('s24-deal-results').textContent='';el('s24-deal-search').disabled=false;
+  if(!/^\d+$/.test(q)&&q.length<3){el('s24-deal-hint').textContent='Введите ID или минимум 3 символа названия.';return;}
+  if(q.length>120)return;
+  el('s24-deal-search').disabled=true;el('s24-deal-hint').textContent='Ищем доступные сделки…';
+  try{
+    const d=await apiPage('crm.deal.list',{filter:/^\d+$/.test(q)?{ID:q}:{'%TITLE':q},select:['ID','TITLE'],order:{ID:'DESC'},start:0});
+    if(epoch!==dealSearchEpoch||sessionExpired)return;
+    const rows=Array.isArray(d.result)?d.result.filter(r=>/^\d+$/.test(String(r.ID))).slice(0,20):[];
+    el('s24-deal-hint').textContent=rows.length?(d.next!=null||d.result.length>20?'Первые '+rows.length+' результатов. Уточните запрос.':'Выберите сделку.'):'Сделки не найдены или недоступны.';
+    for(const row of rows){const btn=document.createElement('button');btn.type='button';btn.className='s24-deal-result';btn.textContent='#'+row.ID+' · '+String(row.TITLE||'Без названия');btn.onclick=()=>selectTestDeal(row);el('s24-deal-results').append(btn);}
+  }catch(err){if(epoch===dealSearchEpoch&&!sessionExpired)el('s24-deal-hint').textContent='Не удалось загрузить сделки: '+String(err.message||'Ошибка доступа');}
+  finally{if(epoch===dealSearchEpoch)el('s24-deal-search').disabled=false;}
+}
+document.getElementById('s24-deal-query').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();searchTestDeals();}});
+document.getElementById('s24-deal-query').addEventListener('input',()=>{dealSearchEpoch++;document.getElementById('s24-deal-results').textContent='';document.getElementById('s24-deal-search').disabled=false;document.getElementById('s24-deal-hint').textContent='Нажмите «Найти».';});
 function openDraftMeeting(prefill={}){
-  if(sessionExpired||!BOOT||loadingData||!gridDataReady)return;
-  activeTestMeetingId=null;localBusyApproval='';localSaving=false;
+  if(sessionExpired||!BOOT||!managers.length)return;
+  resetDealPicker(true);activeTestMeetingId=null;localBusyApproval='';localSaving=false;
   const mgr=prefill.mgr||premiumFilterValue('mgr-filter')||managers[0]?.id||'';
   document.getElementById('m-mgr').innerHTML='<option value="">Выберите менеджера</option>'+buildMgrOptions(managers,mgr);
   document.getElementById('m-tm').innerHTML='<option value="">Выберите ТМ</option>'+tms.map(t=>'<option value="'+escapeHtml(t.id)+'">'+escapeHtml(t.name)+'</option>').join('');
@@ -2373,19 +2429,19 @@ function openDraftMeeting(prefill={}){
   el('modal-title').textContent='Назначить встречу · тест';
   el('m-date').value=prefill.date||dateKey(currentDate);
   el('m-time').value=typeof prefill.time==='string'?(prefill.time?prefill.time.padStart(5,'0'):''):'09:00';
-  el('m-client').value='';el('m-client').placeholder='Тестовый клиент (без реальных данных)';
+  el('m-client').value='';el('m-client').placeholder='Название тестового клиента или выберите сделку';
   const filterTM=premiumFilterValue('s24-tm-filter'),chosenTM=tms.some(t=>String(t.id)===filterTM);el('m-source').value=chosenTM?'tm':'own';
   if(chosenTM)el('m-tm').value=filterTM;
   el('m-status').value='assigned';
   el('lead-id-info').style.display='none';el('btn-del').style.display='none';el('draft-delete').style.display='none';modalEntityId=null;editId=null;
   const seg=premiumFilterValue('segment-filter');if(seg)el('m-segment').value=seg;
   applyEditableState(true);el('m-status').disabled=true;el('btn-save').style.display='none';el('draft-preview').style.display='';
-  const note=el('readonly-note');note.style.display='block';note.textContent='Создаётся тестовая встреча только в текущей вкладке. Не попадёт в CRM, календарь и отчёты; после закрытия или перезагрузки вкладки исчезнет.';
+  const note=el('readonly-note');note.style.display='block';note.textContent='Встреча и привязка сделки сохраняются только в этой вкладке. Сделка Б24 не изменяется. После перезагрузки тестовые записи исчезнут.';
   toggleTM();applyStatusColor();updateDateTimePreview();const mb=el('modal-bg');mb.classList.add('open');mb.scrollTop=0;mb.querySelector('.modal').scrollTop=0;
 }
 function validateLocalMeeting(v){
   const client=String(v.client||'').trim();
-  if(!client||client.length>200)return {error:'Введите название тестового клиента (до 200 символов).'};
+  if(!client||(!draftDeal&&client.length>200))return {error:'Введите название тестового клиента (до 200 символов).'};
   if(!managers.some(m=>String(m.id)===String(v.mgr)))return {error:'Выберите менеджера ОП из списка.'};
   if(!/^\d{4}-\d{2}-\d{2}$/.test(v.date)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(v.time))return {error:'Выберите дату и время.'};
   const dt=new Date(v.date+'T'+v.time+':00');if(!Number.isFinite(dt.getTime())||dateKey(dt)!==v.date||dt.getHours()!==Number(v.time.slice(0,2))||dt.getMinutes()!==Number(v.time.slice(3)))return {error:'Дата или время некорректны.'};
@@ -2400,14 +2456,15 @@ function localFeedback(text,field){
   note.scrollIntoView({block:'nearest'});
 }
 function resetTestSaveButton(){
-  const button=document.getElementById('draft-preview');button.disabled=false;button.textContent='Создать тестовую встречу';
+  const button=document.getElementById('draft-preview');button.disabled=false;button.textContent=activeTestMeetingId?'Сохранить изменения':'Создать тестовую встречу';
 }
-function revealLocalMeeting(e){
+function revealLocalMeeting(e,wasEdit=false){
+  testDashboard=true;
   const msg=document.getElementById('s24-local-message');msg.hidden=false;
   const outside=!getDates().some(d=>dateKey(d)===e.date),filtered=!premiumMatch(e),summary=gridMode==='summary';
   if(filtered){for(const id of ['mgr-filter','segment-filter','s24-status-filter','s24-tm-filter','s24-search'])document.getElementById(id).value='';activeSegmentId='';}
   if(summary){gridMode='calendar';document.querySelectorAll('#s24-mode button').forEach(b=>{b.classList.toggle('active',b.dataset.mode==='calendar');b.setAttribute('aria-pressed',String(b.dataset.mode==='calendar'));});}
-  msg.textContent='Тестовая встреча создана: '+e.client+' · '+e.date.split('-').reverse().join('.')+' '+e.time+'. '+(filtered?'Фильтры сброшены, чтобы показать встречу. ':'')+'CRM и отчёты не изменены.';
+  msg.textContent='Тестовая встреча '+(wasEdit?'изменена: ':'создана: ')+e.client+' · '+e.date.split('-').reverse().join('.')+' '+e.time+'. '+(filtered?'Фильтры сброшены, чтобы показать встречу. ':'')+'CRM и отчёты не изменены.';
   if(outside){
     currentDate=new Date(e.date+'T12:00:00');document.getElementById('date-pick').value=e.date;
     const dayButton=document.querySelector('#period-tabs [data-period="day"]');
@@ -2419,38 +2476,53 @@ function revealLocalMeeting(e){
 function saveLocalMeeting(){
   if(localSaving)return;
   if(sessionExpired||!BOOT){localFeedback('Сессия истекла. Откройте приложение заново из Б24.');return;}
-  if(activeTestMeetingId||!document.getElementById('modal-bg').classList.contains('open'))return;
+  if(!document.getElementById('modal-bg').classList.contains('open')||document.getElementById('draft-preview').style.display==='none')return;
+  const old=activeTestMeetingId?testMeetings.find(x=>x.id===activeTestMeetingId):null;
+  if(activeTestMeetingId&&!old)return;
   const button=document.getElementById('draft-preview'),v=id=>document.getElementById('m-'+id).value;
   let e;
   try{
     const r=validateLocalMeeting({client:v('client'),mgr:v('mgr'),date:v('date'),time:v('time'),source:v('source'),tm:v('tm'),segment:v('segment'),tmqual:v('tmqual')});
     if(r.error){localBusyApproval='';resetTestSaveButton();localFeedback(r.error);return;}
-    if(testMeetings.length>=100){localFeedback('Лимит текущей тестовой вкладки — 100 встреч.');return;}
-    e=r.meeting;
-    const busy=[...allEntries,...testMeetings].some(x=>String(x.mgr)===e.mgr&&x.date===e.date&&x.slot===e.slot&&!['done','cancel','given_tm'].includes(x.status));
-    const signature=JSON.stringify(e);
-    if(busy&&localBusyApproval!==signature){
-      localBusyApproval=signature;button.textContent='Всё равно создать';localFeedback('В этом часовом слоте уже есть встреча. Нажмите «Всё равно создать» для подтверждения.');return;
+    if(!old&&testMeetings.length>=100){localFeedback('Лимит текущей тестовой вкладки — 100 встреч.');return;}
+    e=r.meeting;e.dealId=draftDeal?.id||'';e.dealTitle=draftDeal?.title||'';
+    const changed=!!old&&(old.date!==e.date||old.time!==e.time||old.mgr!==e.mgr);
+    e.status=old?v('status'):'assigned';
+    if(!['assigned','confirmed','done','moved','cancel','given_tm'].includes(e.status)){localFeedback('Выберите статус встречи.');return;}
+    if(changed){
+      if(['done','cancel','given_tm'].includes(old.status)){localFeedback('Завершённую, отменённую или возвращённую встречу не переносим. Для нового назначения создайте отдельную встречу.');return;}
+      if(['done','cancel','given_tm'].includes(e.status)){localFeedback('Сначала сохраните перенос, затем измените итоговый статус.');return;}
+      e.status='moved';
     }
-    localSaving=true;button.disabled=true;button.textContent='Создание…';
-    // Уникальность нужна только внутри текущей вкладки. Не зависит от crypto.randomUUID или разрешений iframe.
-    e.id='test-'+(++localMeetingSeq);testMeetings.push(e);
-  }catch(err){
-    localSaving=false;resetTestSaveButton();localFeedback('Не удалось создать тестовую встречу. Обновите приложение и попробуйте ещё раз.');return;
-  }
-  // Закрываем форму сразу после успешного сохранения, независимо от перерисовки.
+    if(old&&e.status==='moved'&&old.status!=='moved'&&!changed){localFeedback('Для переноса измените дату, время или менеджера.');return;}
+    const busy=(!old||changed)&&[...allEntries,...testMeetings].some(x=>x!==old&&String(x.mgr)===e.mgr&&x.date===e.date&&x.slot===e.slot&&!['done','cancel','given_tm'].includes(x.status));
+    const signature=JSON.stringify(e);
+    if(busy&&localBusyApproval!==signature){localBusyApproval=signature;button.textContent='Всё равно '+(old?'сохранить':'создать');localFeedback('В этом часовом слоте уже есть встреча. Подтвердите сохранение повторным нажатием.');return;}
+    localSaving=true;button.disabled=true;button.textContent='Сохраняем…';
+    const at=new Date().toISOString();
+    e.id=old?old.id:'test-'+(++localMeetingSeq);
+    e.journal=old?[...(Array.isArray(old.journal)?old.journal:[])]:[];
+    if(!old||changed||old.status!==e.status)e.journal.push(at+' '+e.status);
+    e.history=old?[...(old.history||[])]:[];
+    if(!old||changed||old.status!==e.status||old.dealId!==e.dealId)e.history.push({at,from:old?{status:old.status,date:old.date,time:old.time,mgr:old.mgr,dealId:old.dealId}:null,to:{status:e.status,date:e.date,time:e.time,mgr:e.mgr,dealId:e.dealId}});
+    if(old)testMeetings[testMeetings.indexOf(old)]=e;else testMeetings.push(e);
+  }catch(err){localSaving=false;resetTestSaveButton();localFeedback('Не удалось сохранить тестовую встречу. Проверьте поля и попробуйте снова.');return;}
   localBusyApproval='';closeModal();localSaving=false;resetTestSaveButton();
-  try{revealLocalMeeting(e);}catch(err){
-    const msg=document.getElementById('s24-local-message');msg.hidden=false;msg.textContent='Тестовая встреча создана. Не удалось обновить отображение; переключите вид шахматки. CRM не изменена.';
-  }
+  try{revealLocalMeeting(e,!!old);}catch(err){const msg=document.getElementById('s24-local-message');msg.hidden=false;msg.textContent='Тестовая встреча сохранена. Переключите вид шахматки для обновления. CRM не изменена.';}
 }
 function openLocalMeeting(id){
   const e=testMeetings.find(x=>x.id===id);if(!e||sessionExpired)return;
   openDraftMeeting({mgr:e.mgr,date:e.date,time:e.time});activeTestMeetingId=id;
   const el=x=>document.getElementById(x);
-  el('modal-title').textContent='Тестовая встреча';
+  el('modal-title').textContent='Редактировать тестовую встречу';
   el('m-client').value=e.client;el('m-source').value=e.source;el('m-tm').value=e.tm;el('m-segment').value=e.segment;el('m-tmqual').value=e.tmqual[0]||'';el('m-status').value=e.status;
-  applyEditableState(false);el('draft-preview').style.display='none';el('draft-delete').style.display='';el('readonly-note').textContent='Тестовая запись текущей вкладки. Не сохранена в CRM.';toggleTM();applyStatusColor();updateDateTimePreview();
+  applyEditableState(true);el('btn-save').style.display='none';el('draft-preview').style.display='';el('draft-delete').style.display='';
+  if(e.dealId)selectTestDeal({ID:e.dealId,TITLE:e.dealTitle});
+  resetTestSaveButton();
+  el('readonly-note').style.display='block';el('readonly-note').textContent='Изменения только в тестовой вкладке. При изменении даты, времени или менеджера встреча получает статус «Перенесена».';
+  const history=el('s24-test-history');history.style.display='block';history.textContent='История тестовой встречи';
+  for(const item of (e.history||[]).slice().reverse()){const row=document.createElement('div');const a=item.from,b=item.to;row.textContent=new Date(item.at).toLocaleString('ru-RU')+' · '+(a?premiumStatusLabels[a.status]+' → ':'')+premiumStatusLabels[b.status]+' · '+b.date+' '+b.time+(b.dealId?' · сделка #'+b.dealId:'');history.append(row);}
+  toggleTM();applyStatusColor();updateDateTimePreview();
 }
 function deleteLocalMeeting(){
   if(sessionExpired||!activeTestMeetingId)return;
@@ -2458,7 +2530,7 @@ function deleteLocalMeeting(){
   testMeetings.splice(i,1);closeModal();const msg=document.getElementById('s24-local-message');msg.hidden=false;msg.textContent='Тестовая встреча удалена. CRM не изменена.';renderGrid();
 }
 function openModal(id, mgrId, slot, date, entity) {
-  activeTestMeetingId=null;document.getElementById('draft-delete').style.display='none';document.getElementById('m-client').placeholder='Название';document.getElementById('draft-preview').style.display='none';document.getElementById('readonly-note').textContent='Тестовый режим — доступен только просмотр.';
+  resetDealPicker(false);activeTestMeetingId=null;document.getElementById('draft-delete').style.display='none';document.getElementById('m-client').placeholder='Название';document.getElementById('draft-preview').style.display='none';document.getElementById('readonly-note').textContent='Тестовый режим — доступен только просмотр.';
   if (!id) return;
   log('🖱️ openModal: id=' + id + ', mgr=' + mgrId + ', slot=' + slot + ', date=' + date);
   editId = id; modalMgr = mgrId; modalSlot = slot; modalDate = date;
@@ -2579,7 +2651,7 @@ function applyStatusColor() {
   sel.style.fontWeight  = '700';
 }
 function closeModal() {
-  activeTestMeetingId=null;localBusyApproval='';document.getElementById('modal-bg').classList.remove('open');
+  resetDealPicker(false);activeTestMeetingId=null;localBusyApproval='';document.getElementById('modal-bg').classList.remove('open');
   setTimeout(fitBX24Window, 50);
 }
 document.getElementById('modal-bg').addEventListener('input',()=>{if(localBusyApproval){localBusyApproval='';resetTestSaveButton();}});
@@ -2647,7 +2719,7 @@ function setStatus(msg, type='') {
   el.textContent = msg;
   el.className   = 'status-bar' + (type ? ' '+type : '');
 }
-const BUILD_VERSION = 'SELLER24 Premium Compact UI 1.3.10 TEST';
+const BUILD_VERSION = 'SELLER24 Premium Compact UI 1.3.11 TEST';
 function showWarnings(){const el=document.getElementById('test-warnings');if(el)el.textContent=[...dataWarnings].join('\n');}
 function log(msg){
   const b=document.getElementById('debug-box');if(!b)return;
